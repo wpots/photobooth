@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="638" height="969" viewBox="0 0 638 969">
+<defs><linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8f631c"/><stop offset=".25" stop-color="#f8dfa0"/><stop offset=".55" stop-color="#b88730"/><stop offset=".8" stop-color="#ffe4a0"/><stop offset="1" stop-color="#8f631c"/></linearGradient><pattern id="mirror" width="15" height="15" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="url(#gold)" stroke="#44351c" stroke-width="1"/></pattern></defs>
+<path d="M0 0H638V969H0Z M38 45H600V757H38Z" fill="#080808" fill-rule="evenodd"/>
+<rect x="35" y="42" width="568" height="718" fill="none" stroke="url(#gold)" stroke-width="7"/>
+<g fill="url(#gold)" stroke="#fff1bc" stroke-width="2">
+<circle cx="578" cy="69" r="77" fill="url(#mirror)"/><circle cx="43" cy="743" r="60" fill="url(#mirror)"/>
+</g>
+<g fill="#e1ba5f"><circle cx="24" cy="22" r="6"/><circle cx="198" cy="19" r="5"/><circle cx="460" cy="26" r="7"/><circle cx="624" cy="450" r="6"/><circle cx="17" cy="503" r="5"/><circle cx="56" cy="915" r="6"/><circle cx="575" cy="930" r="5"/><circle cx="609" cy="880" r="8"/><path d="M20 155l14 7-14 7-7 14-7-14-14-7 14-7 7-14zM618 280l12 6-12 6-6 12-6-12-12-6 12-6 6-12zM570 785l13 6-13 6-6 13-6-13-13-6 13-6 6-13z"/></g>
+<g fill="none" stroke="url(#gold)" stroke-width="11"><path d="M15 4C85 65-10 95 25 139"/><path d="M626 518C572 576 680 622 624 688"/></g>
+<text x="319" y="865" text-anchor="middle" fill="url(#gold)" font-family="Arial,Helvetica,sans-serif" font-size="94" font-weight="900" letter-spacing="3">CHRIS 50</text>
+<text x="319" y="918" text-anchor="middle" fill="#f3d289" font-family="Georgia,serif" font-size="35" font-style="italic">Dat verdient een feestje!</text>
+</svg>
