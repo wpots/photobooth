@@ -1,37 +1,35 @@
 # Chris 50 Photobooth
 
-Mobiele photobooth voor **Chris 50 — Dat verdient een feestje!**
+Mobiele photobooth voor **Chris 50 — Dat was me toch een feestje!**
 
-## Wat kan de app?
-- Foto maken met de camera of selecteren uit de fotobibliotheek
-- Automatisch uitsnijden naar staand fotoformaat (54 × 82 mm verhouding)
-- Transparant zwart-goud feestframe over de foto plaatsen
-- Resultaat als 638 × 969 px JPG delen of downloaden
-- Een eigen transparante PNG als tijdelijk alternatief frame kiezen
+## Feestframe
 
-De verwerking gebeurt lokaal in je browser. Geen accounts, backend, tracking of uploads.
+De standaard overlay is `frame.png` (**638 × 969 pixels**, transparant fotovlak), gebaseerd op het definitieve feestframe van de gebruiker. De app probeert dit bestand eerst te laden en valt alleen terug op het oude `frame.svg` zolang de nieuwe PNG ontbreekt.
 
-## Deployen
+De losse decoraties voor een toekomstige frame-editor horen in `assets/`:
 
-Een statische website, zonder dependencies of buildstap. Importeer deze repository in Vercel, kies **Other**, laat **Build Command** leeg en stel de **Output Directory** in op `.`. Via een HTTPS-URL werkt de iPhone-camera.
+- `vlaggetjes.png`
+- `sterretjes.png`
+- `bierpul.png`
+- `discobal.png`
 
-## Foto's printen
+**Belangrijk:** de nieuwe binaire PNG-bestanden worden samen met het complete repo-klare bestandspakket aangeleverd. De GitHub-connector kan deze bijlagen niet rechtstreeks uploaden; daarom bevat deze PR alleen de codewijziging. De app blijft terugvallen op `frame.svg` totdat `frame.png` aanwezig is.
 
-1. Open de webapp op je iPhone (eventueel via 'Zet op beginscherm' in Safari).
-2. Maak of kies een foto en controleer de compositie.
-3. Tik op **Deel / bewaar foto** en bewaar de afbeelding in Foto's.
-4. Open **HeyPhoto**, selecteer de foto en print met de SilverGear mini-fotoprinter.
+## Gebruik
 
-**Let op:** rechtstreeks printen naar HeyPhoto vanuit de browser is niet geïmplementeerd; dat blijft een handmatige stap. Test de afdruk en uitsnede vooraf op de echte printer.
+1. Open de app op je telefoon en maak of kies een foto.
+2. De foto wordt centraal bijgesneden naar 638 × 969 pixels, passend bij 54 × 82 mm.
+3. Het transparante feestframe wordt over de foto geplaatst.
+4. Deel of download het resultaat, en print vervolgens via HeyPhoto.
 
-## Techniek
+Foto's blijven in de browser; er is geen serverupload of account nodig.
 
-- `index.html`: complete UI en client-side Canvas-compositie
-- `frame.svg`: schaalbare transparante overlay in Chris 50-stijl
-- Browserbestandskiezer met cameracapture; gedrag verschilt per browser
-- Eigen frames blijven alleen actief tijdens de huidige browsersessie
+## Deployment
 
-### Bekende beperkingen
-- Automatisch centreren en bijsnijden; de uitsnede kan nog niet handmatig verschoven worden.
-- Live camera preview met countdown of retake-flow is nog niet aanwezig.
-- Printkwaliteit en HeyPhoto-compatibiliteit moeten nog getest worden op een iPhone en de printer.
+Een statische website zonder buildstap. Importeer de repository in Vercel als **Other** (output directory `.`). HTTPS is aanbevolen voor cameratoegang.
+
+## Beperkingen
+
+- Camera-, afdruk- en HeyPhoto-gedrag moeten op een echte iPhone en printer worden getest.
+- De foto-uitsnede wordt momenteel automatisch gecentreerd.
+- Direct printen vanuit de browser naar HeyPhoto is niet geïmplementeerd.
