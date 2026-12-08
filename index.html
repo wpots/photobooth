@@ -21,7 +21,7 @@
     .stage :is(video, canvas, #overlay, #hint) { position: absolute; inset: 0; width: 100%; height: 100% }
     .stage video { object-fit: cover; object-position: center; display: block }
     #overlay { pointer-events: none }
-    #overlay img, .stage canvas { width: 100%; height: 100%; display: block }
+    .stage canvas { width: 100%; height: 100%; display: block }
     #hint { display: grid; place-items: center; padding: 12px; color: #eee }
     button, label.btn {
       display: block; width: 100%; min-height: 46px; padding: 12px; margin: 8px 0; border: 0; border-radius: 12px;
@@ -45,6 +45,7 @@
     #status:empty { display: none }
     [hidden] { display: none !important }
   </style>
+  <link rel="stylesheet" href="text-editor.css">
 </head>
 <body>
 <main>
@@ -57,14 +58,95 @@
   <div id="stage" class="stage" role="group" aria-label="Fotokader">
     <span id="hint">Maak je eerste feestfoto</span>
     <video id="live" autoplay muted playsinline aria-label="Live camerabeeld" hidden></video>
-    <div id="overlay" aria-hidden="true"></div>
+    <div id="overlay" aria-hidden="true"><canvas id="frame-art" width="638" height="969"></canvas></div>
     <canvas id="out" width="638" height="969" role="img" aria-label="Foto in het feestframe" hidden></canvas>
+    <div id="design-selection" aria-hidden="true" hidden></div>
   </div>
   <div id="crop-controls" class="crop-controls" hidden>
     <p id="crop-help">Sleep of knijp om bij te snijden.</p>
     <span id="crop-keys" class="visually-hidden">Gebruik de pijltjestoetsen om te verschuiven, plus en min om te zoomen, en Home om de uitsnede te resetten.</span>
     <button id="reset-crop" type="button">Terug naar midden</button>
   </div>
+  <section id="design-panel" class="design-panel" aria-labelledby="design-heading" hidden>
+    <h2 id="design-heading">Jouw frame</h2>
+    <p id="design-help">Sleep een sticker of tekst. Knijp en draai met twee vingers.</p>
+    <span id="design-keys" class="visually-hidden">Gebruik de pijltjestoetsen om de gekozen laag te verplaatsen, plus en min voor de grootte, en Q en E om te draaien.</span>
+    <label for="design-preset">Frame</label>
+    <select id="design-preset">
+      <option value="" disabled>Kies een kader</option>
+      <option value="chris">Chris 50</option>
+      <option value="greenberry">Greenberry</option>
+      <option value="custom" hidden disabled>Eigen PNG</option>
+    </select>
+    <div id="design-contents" hidden>
+      <label id="design-top-container" hidden><input type="checkbox" id="design-top"> Disco-bovenrand</label>
+      <div id="design-layers" class="design-layers" role="group" aria-label="Lagen"></div>
+      <button id="design-add" type="button" class="add">+ Tekst toevoegen</button>
+      <details id="design-stickers" hidden>
+        <summary>Stickers kiezen</summary>
+        <div id="design-sticker-options" class="sticker-options"></div>
+        <h3 class="doodle-title">Doodles</h3>
+        <div id="design-doodle-options" class="sticker-options"></div>
+      </details>
+      <div id="design-fields" hidden>
+      <div id="design-type-fields">
+        <div>
+          <label for="design-text">Tekst</label>
+          <input id="design-text" type="text" maxlength="120">
+        </div>
+        <div class="design-two">
+        <div>
+          <label for="design-font">Lettertype</label>
+          <select id="design-font">
+            <option value="marquee">Bungee Shade · Lichtletters</option>
+            <option value="retro">Shrikhand · Retro</option>
+            <option value="deco">Limelight · Art deco</option>
+            <option value="signature">Playball · Handgeschreven</option>
+            <option value="serif">Source Serif 4 · Serif</option>
+            <option value="sans">Inter · Sans</option>
+            <option value="circus">Ultra · Circus</option>
+            <option value="chris-script">Kaushan Script · Feestscript</option>
+            <option value="disco">Monoton · Disco</option>
+          </select>
+        </div>
+        <span id="design-font-sample" aria-hidden="true">Aa Photobooth</span>
+        </div>
+      </div>
+      <div class="design-two">
+        <div>
+          <label for="design-size">Grootte (px)</label>
+          <div class="design-number">
+            <button type="button" id="design-smaller" class="step" aria-label="Verklein tekst">−</button>
+            <input id="design-size" type="number" min="12" max="220" step="any" inputmode="decimal">
+            <button type="button" id="design-larger" class="step" aria-label="Vergroot tekst">+</button>
+          </div>
+        </div>
+        <div>
+          <label for="design-angle">Draaien (°)</label>
+          <input id="design-angle" type="number" min="-180" max="180" step="any" inputmode="decimal">
+        </div>
+      </div>
+      <div class="design-colors" id="design-colors">
+        <fieldset>
+          <legend>Kleur</legend>
+          <div id="design-swatches">
+            <button type="button" data-color="#302832" aria-label="Inkt"><span style="background:#302832"></span></button>
+            <button type="button" data-color="#5801ff" aria-label="Greenberry paars"><span style="background:#5801ff"></span></button>
+            <button type="button" data-color="#ff554e" aria-label="Koraal"><span style="background:#ff554e"></span></button>
+            <button type="button" data-color="#87808d" aria-label="Zilver"><span style="background:#87808d"></span></button>
+            <button type="button" data-color="#ffffff" aria-label="Wit"><span style="background:#fff"></span></button>
+          </div>
+        </fieldset>
+        <div>
+          <label for="design-color">Eigen kleur</label>
+          <input id="design-color" type="color" value="#302832">
+        </div>
+      </div>
+      <button id="design-remove" type="button" class="discard">Verwijder tekst</button>
+      </div>
+    </div>
+    <button id="design-done" type="button">Klaar met ontwerpen</button>
+  </section>
   <div id="start-actions">
     <button id="open" type="button">Camera openen</button>
     <div id="fallback" hidden>
@@ -75,6 +157,7 @@
     <button id="save" type="button" class="secondary" disabled>Download foto</button>
     <input id="gallery" class="file-input" type="file" accept="image/*">
     <label class="btn secondary" for="gallery">Kies bestaande foto</label>
+    <button id="design-open" type="button" class="secondary">Maak eigen frame</button>
     <details>
       <summary>Ander feestframe gebruiken</summary>
       <input id="custom" class="file-input" type="file" accept="image/png">
@@ -92,14 +175,23 @@
   <p id="status" role="status"></p>
   <small>Foto’s blijven op je toestel. Open HeyPhoto om te printen.</small>
 </main>
+<script src="text-editor.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
 const width = canvas.width, height = canvas.height;
-let photo, frame, frameURL, jpeg, stream, cameraTimer, crop;
+const frameArt = $('frame-art'), frameContext = frameArt.getContext('2d');
+const frames = { legacy: null, chris: null, greenberry: null, greenberryTop: null, custom: null };
+let photo, jpeg, stream, cameraTimer, crop, frameReady = false, greenberryTopReady = false;
 let paintRequest = 0, exportTimer;
 let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
 const status = message => { $('status').textContent = message; };
+const editor = createTextEditor({ stage, width, height, onChange: renderFrame, onMode: editing => {
+  $('hint').textContent = editing ? 'Hier komt je foto' : 'Maak je eerste feestfoto';
+  status('');
+  renderFrame();
+  (editing ? stage : $('design-open')).focus({ preventScroll: true });
+} });
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -119,17 +211,17 @@ function drawCover(context, source, sourceWidth, sourceHeight, placement) {
 
 function show() {
   const live = mode !== 'idle';
-  const composed = Boolean(!live && photo && frame);
+  const composed = Boolean(!live && photo && frameReady);
   const ready = Boolean(mode === 'live' && video.readyState >= 2 && video.videoWidth && video.videoHeight);
-  $('start-actions').hidden = live;
+  $('start-actions').hidden = live || editor.editing;
   $('camera-actions').hidden = !live;
   video.hidden = !live;
   $('overlay').hidden = composed;
   canvas.hidden = !composed;
   $('hint').hidden = live || composed;
-  setCropVisible(composed && Boolean(crop));
+  setCropVisible(composed && Boolean(crop) && !editor.editing);
   if (ready) clearTimeout(cameraTimer);
-  $('take').disabled = !ready || !frame;
+  $('take').disabled = !ready || !frameReady || !editor.ready;
   $('flip').disabled = !ready;
   $('share').disabled = $('save').disabled = !composed || !jpeg;
 }
@@ -141,11 +233,12 @@ function compose(deferExport = false) {
   const stamp = ++exportVersion;
   jpeg = null;
   show();
-  if (!photo || !frame) return;
+  if (!photo || !frameReady) return;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, width, height);
   drawCover(ctx, photo, photo.naturalWidth || photo.width, photo.naturalHeight || photo.height, crop);
-  ctx.drawImage(frame, 0, 0, width, height);
+  ctx.drawImage(frameArt, 0, 0);
+  if (editor.editing || !editor.ready) return;
   const encode = () => canvas.toBlob(blob => {
     if (stamp !== exportVersion) return;
     jpeg = blob;
@@ -171,10 +264,10 @@ const defaultCrop = () => ({ zoom: 1, x: 0, y: 0 });
 function setCropVisible(visible) {
   $('crop-controls').hidden = !visible;
   stage.classList.toggle('editable', visible);
-  stage.tabIndex = visible ? 0 : -1;
+  stage.tabIndex = visible || editor.editing ? 0 : -1;
   if (visible) stage.setAttribute('aria-describedby', 'crop-help crop-keys');
   else {
-    stage.removeAttribute('aria-describedby');
+    if (!editor.editing) stage.removeAttribute('aria-describedby');
     activePointers.clear();
     gesture = null;
   }
@@ -247,31 +340,48 @@ stage.addEventListener('keydown', event => {
   placePhoto(crop.zoom, crop.x + x, crop.y + y);
 });
 
-async function setFrame(file) {
+function renderFrame() {
+  const active = editor.preset;
+  frameContext.clearRect(0, 0, width, height);
+  frameReady = Boolean(frames[active]) && (active !== 'greenberry' || !editor.discoTop || greenberryTopReady);
+  if (frames[active]) frameContext.drawImage(frames[active], 0, 0, width, height);
+  if (active === 'greenberry' && editor.discoTop && frames.greenberryTop)
+    frameContext.drawImage(frames.greenberryTop, 0, 0, width, height);
+  editor.paint(frameContext);
+  compose();
+}
+
+async function loadFrames() {
+  const loadBase = (key, promise) => promise.then(frame => {
+    frames[key] = frame;
+    if (editor.preset === key) renderFrame();
+  }).catch(() => { if (editor.preset === key) status('Dit kader kon niet worden geladen.'); });
+  const tasks = [
+    loadBase('legacy', loadImage('frame.png').catch(() => loadImage('frame.svg'))),
+    loadBase('chris', loadImage('assets/chris50/frame.png')),
+    loadBase('greenberry', loadImage('assets/greenberry/frame.png')),
+    loadImage('assets/greenberry/greenberry-disco-top.png').then(frame => { frames.greenberryTop = frame; })
+      .catch(() => {}).then(() => {
+        greenberryTopReady = true;
+        if (editor.preset === 'greenberry') renderFrame();
+      }),
+  ];
+  renderFrame();
+  await Promise.all(tasks);
+}
+
+async function setCustomFrame(file) {
   const stamp = ++frameVersion;
-  const url = file ? URL.createObjectURL(file) : 'frame.png';
-  let keepURL = false;
+  const url = URL.createObjectURL(file);
   try {
-    let candidate;
-    try { candidate = await loadImage(url); }
-    catch (error) {
-      if (file) throw error;
-      candidate = await loadImage('frame.svg');
-    }
+    const candidate = await loadImage(url);
     if (stamp !== frameVersion) return;
-    const previousURL = frameURL;
-    frameURL = file ? url : null;
-    keepURL = Boolean(frameURL);
-    frame = candidate;
-    frame.alt = '';
-    $('overlay').replaceChildren(frame);
-    if (previousURL) URL.revokeObjectURL(previousURL);
-    compose();
+    frames.custom = candidate;
+    editor.setCustom();
+    renderFrame();
   } catch {
     if (stamp === frameVersion) status('Frame kon niet worden geladen.');
-  } finally {
-    if (file && !keepURL) URL.revokeObjectURL(url);
-  }
+  } finally { URL.revokeObjectURL(url); }
 }
 
 const stopStream = media => media?.getTracks().forEach(track => track.stop());
@@ -367,12 +477,12 @@ for (const id of ['camera', 'gallery']) $(id).onchange = async event => {
 $('custom').onchange = event => {
   const file = event.target.files[0];
   event.target.value = '';
-  if (file) void setFrame(file);
+  if (file) void setCustomFrame(file);
 };
-$('reset').onclick = () => setFrame();
-void setFrame();
+$('reset').onclick = () => { frameVersion++; editor.setPreset('legacy'); renderFrame(); };
+void loadFrames();
 
-const name = () => 'Chris50-' + Date.now() + '.jpg';
+const name = () => ({ legacy: 'Chris50', chris: 'Chris50', greenberry: 'Greenberry', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
 function download() {
   if (!jpeg) return;
   const url = URL.createObjectURL(jpeg), link = document.createElement('a');

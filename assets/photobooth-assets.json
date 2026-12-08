@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 638,
+    "height": 969
+  },
+  "themes": [
+    {
+      "id": "chris50",
+      "label": "Chris 50",
+      "frame": "chris50/frame.png",
+      "photoWindow": {
+        "x": 50,
+        "y": 222,
+        "width": 538,
+        "height": 538
+      },
+      "stickers": [
+        {
+          "id": "vlaggetjes",
+          "label": "Vlaggetjes",
+          "src": "chris50/stickers/vlaggetjes.png"
+        },
+        {
+          "id": "sterretjes",
+          "label": "Gouden sterretjes",
+          "src": "chris50/stickers/sterretjes.png"
+        },
+        {
+          "id": "bierpul",
+          "label": "Bierpul",
+          "src": "chris50/stickers/bierpul.png"
+        },
+        {
+          "id": "discobal",
+          "label": "Discobal",
+          "src": "chris50/stickers/discobal.png"
+        }
+      ]
+    },
+    {
+      "id": "greenberry",
+      "label": "Greenberry",
+      "frame": "greenberry/frame.png",
+      "photoWindow": {
+        "x": 50,
+        "y": 150,
+        "width": 538,
+        "height": 538
+      },
+      "stickers": [
+        {
+          "id": "greenberry-beeldmerk",
+          "label": "Greenberry-beeldmerk",
+          "src": "greenberry/stickers/greenberry-beeldmerk.png"
+        },
+        {
+          "id": "koraalster",
+          "label": "Koraalster",
+          "src": "greenberry/stickers/koraalster.png"
+        },
+        {
+          "id": "olijftak",
+          "label": "Olijftak",
+          "src": "greenberry/stickers/olijftak.png"
+        },
+        {
+          "id": "parelmoerhart",
+          "label": "Parelmoerhart",
+          "src": "greenberry/stickers/parelmoerhart.png"
+        },
+        {
+          "id": "spiegelbes",
+          "label": "Spiegelbes",
+          "src": "greenberry/stickers/spiegelbes.png"
+        },
+        {
+          "id": "zilverlint",
+          "label": "Zilverlint",
+          "src": "greenberry/stickers/zilverlint.png"
+        },
+        {
+          "id": "zilverster",
+          "label": "Zilverster",
+          "src": "greenberry/stickers/zilverster.png"
+        }
+      ],
+      "optionalTopDecoration": "greenberry/greenberry-disco-top.png"
+    }
+  ],
+  "sharedStickers": [
+    {
+      "id": "krabbelhart",
+      "label": "Krabbelhart",
+      "src": "doodles/krabbelhart.png"
+    },
+    {
+      "id": "kronkelpijl",
+      "label": "Kronkelpijl",
+      "src": "doodles/kronkelpijl.png"
+    },
+    {
+      "id": "sterkrabbel",
+      "label": "Sterkrabbel",
+      "src": "doodles/sterkrabbel.png"
+    },
+    {
+      "id": "streepjes",
+      "label": "Streepjes",
+      "src": "doodles/streepjes.png"
+    },
+    {
+      "id": "lusje",
+      "label": "Lusje",
+      "src": "doodles/lusje.png"
+    }
+  ]
+}

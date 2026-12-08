@@ -1,0 +1,52 @@
+@font-face { font-family: "Bungee Shade"; src: url("assets/fonts/bungeeshade.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Shrikhand; src: url("assets/fonts/shrikhand.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Limelight; src: url("assets/fonts/limelight.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Playball; src: url("assets/fonts/playball.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Source Serif 4"; src: url("assets/fonts/sourceserif4.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Inter; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Ultra; src: url("assets/fonts/ultra.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Kaushan Script"; src: url("assets/fonts/kaushanscript.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Monoton; src: url("assets/fonts/monoton.woff2") format("woff2"); font-weight: 400; font-display: swap }
+.stage.editing { touch-action: none; user-select: none; cursor: grab }
+.stage.editing:active { cursor: grabbing }
+#design-selection { position: absolute; transform-origin: 0 0; outline: 1.5px dashed #6337f2; box-shadow: 0 0 0 1px #fff; pointer-events: none; border-radius: 2px }
+.design-panel { text-align: left; background: #1c1c1b; border: 1px solid #36322b; border-radius: 14px; padding: 14px 14px 8px; margin-bottom: 12px }
+.design-panel h2 { font-size: 19px; margin: 0 }
+.design-panel label, .design-panel legend { display: block; font-size: 13px; font-weight: 650 }
+.design-panel :is(input:not([type=color], [type=checkbox]), select) { display: block; width: 100%; color: #fff3d4; color-scheme: dark; background: #101010; border: 1px solid #756854; border-radius: 8px; margin: 4px 0 0; min-height: 44px; padding: 8px 10px; font: 16px system-ui }
+.design-panel input[type=color] { display: block; width: 54px; height: 44px; margin-top: 4px; background: #101010; border: 1px solid #756854; border-radius: 8px; padding: 6px }
+#design-help { color: #ddd2bb; font-size: 13px; margin: 5px 0 12px }
+.design-layers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px }
+.design-panel :is(button.layer, button.add, button.step, button.discard) { min-height: 44px; border: 1px solid #645b4e; width: auto; margin: 0; padding: 6px 10px; background: #292725; color: #fff3d4; font-size: 13px }
+.design-panel button.layer { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.design-panel button.layer[aria-pressed=true] { border-color: #efcb7d; background: #3b2d16 }
+.design-panel button.add { margin-top: 8px }
+#design-fields { display: grid; gap: 10px; border-top: 1px solid #3b352b; margin-top: 13px; padding-top: 12px }
+.design-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px }
+.design-number { display: grid; grid-template-columns: 38px minmax(48px, 1fr) 38px; gap: 4px; align-items: end }
+.design-number input:not([type=color]) { padding-inline: 5px; text-align: center; appearance: textfield }
+.design-number input::-webkit-inner-spin-button { appearance: none }
+.design-panel #design-font-sample { display: grid; place-items: center; background: #292725; border-radius: 8px; font-size: 22px; color: #fff3d4; min-height: 44px; text-align: center }
+.design-colors { display: flex; align-items: end; gap: 8px; flex-wrap: wrap }
+.design-colors fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
+#design-swatches { display: flex; gap: 3px; flex-wrap: wrap }
+.design-panel #design-swatches button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 4px 0 0; background: #101010; border: 1px solid transparent; border-radius: 8px }
+.design-panel #design-swatches button[aria-pressed=true] { border-color: #edcc7f }
+#design-swatches span { display: block; width: 21px; height: 21px; border: 1px solid #a48e9b; border-radius: 50%; pointer-events: none }
+.design-panel button.discard { color: #ffd2be; margin: 0 auto 2px 0 }
+#design-done { margin-top: 12px }
+@media (max-width: 350px) {
+  .design-panel { padding-inline: 10px }
+  .design-two { gap: 8px }
+  #design-swatches { gap: 1px }
+}
+#design-type-fields { display: grid; gap: 10px }
+#design-top-container { margin-top: 6px; min-height: 44px; display: flex; align-items: center; gap: 7px; cursor: pointer }
+#design-top { width: 18px; height: 18px; accent-color: #efcb7d; margin: 0 }
+#design-stickers { margin-top: 8px; border: 1px solid #554b3d; border-radius: 9px; padding: 0 8px }
+#design-stickers summary { min-height: 44px; padding-block: 11px; font-size: 13px; font-weight: 650; cursor: pointer }
+.sticker-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 5px; padding: 0 0 7px }
+.design-panel button.sticker-option { margin: 0; min-height: 65px; padding: 4px; background: #312e2b; color: #fff3d4; font-size: 11px; overflow-wrap: anywhere }
+.sticker-option img { display: block; width: 70%; height: 33px; object-fit: contain; margin: 0 auto 2px }
+
+.doodle-title { color: #e9d8b8; font-size: 13px; margin: 4px 0 6px }

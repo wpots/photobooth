@@ -1,32 +1,28 @@
-# Chris 50 Photobooth
+# Photobooth
 
-Mobiele photobooth voor **Chris 50 — Dat was me toch een feestje!**
+Een mobiele photobooth voor de camera, opgeslagen foto's en zelfgemaakte feestframes. Standaard blijft het originele Chris 50-feestframe actief.
 
-## Feestframe
+## Foto maken
 
-De standaard overlay is `frame.png` (**638 × 969 pixels**, transparant fotovlak), gebaseerd op het definitieve feestframe van de gebruiker. De app probeert dit bestand eerst te laden en valt alleen terug op het oude `frame.svg` zolang de nieuwe PNG ontbreekt.
+1. Open de app via HTTPS en tik op **Camera openen**. Sta cameratoegang toe.
+2. Je ziet het actieve frame over het livebeeld. Zet iedereen binnen het fotovlak en tik op **Maak foto**. De JPG gebruikt dezelfde gecentreerde uitsnede (638 × 969 pixels).
+3. Deel of download het resultaat. Printen kan daarna via HeyPhoto.
 
-De losse decoraties voor een toekomstige frame-editor horen in de repository-hoofdmap:
+Kies je een bestaande foto, dan kun je die slepen of met twee vingers inzoomen (100–300%). Dubbelklikken werkt ook op de computer. Met het fotokader in focus verplaats je de foto met pijltjestoetsen en zoom je met **+** en **−**. **Terug naar midden** of **Home** herstelt de oorspronkelijke uitsnede. De JPG gebruikt de gekozen plaatsing.
 
-- `vlaggetjes.png`
-- `sterretjes.png`
-- `bierpul.png`
-- `discobal.png`
+Als live cameratoegang niet lukt, blijft de camera-app beschikbaar. Daarin zie je het kader pas na de opname. Foto’s blijven in je browser; de app uploadt niets en vraagt geen microfoontoegang of account.
 
-## Gebruik
+## Maak eigen frame
 
-1. Open de app via HTTPS op je telefoon en tik op **Camera openen**. Sta cameratoegang toe.
-2. Je ziet het gekozen feestframe meteen over het live beeld. Zet iedereen binnen het fotovlak en tik op **Maak foto**. De opgeslagen foto gebruikt dezelfde gecentreerde uitsnede (638 × 969 pixels).
-3. Deel of download het resultaat, en print vervolgens via HeyPhoto.
+- Kies **Chris 50** of **Greenberry**. Elk thema gebruikt een witte mat met een vierkante uitsparing, een eigen stickerset en aanpasbare voorbeeldtekst. De Greenberry-disco-bovenrand kan uit. De gedeelde **Doodles** zijn in beide thema’s beschikbaar.
+- Voeg tekst toe, kies een lettertype, kleur en grootte, of kies een PNG-sticker. Tik op een laag om deze aan te passen of te verwijderen.
+- Sleep een laag in het fotokader. Knijp om te schalen en draai met twee vingers om te roteren. Als het kader toetsenbordfocus heeft: pijltjes verplaatsen, **+** en **−** schalen, **Q** en **E** draaien de geselecteerde laag. De grootte en draaihoek zijn ook rechtstreeks in te voeren.
+- Tik op **Klaar met ontwerpen** om een foto te maken. Dezelfde beeldlagen zijn zichtbaar in de preview en worden meegenomen in de JPG.
+- De vaste ontwerpen blijven op dit apparaat staan; foto's en geïmporteerde PNG's worden niet bewaard bij opnieuw laden. Via **Ander feestframe gebruiken** kun je nog een eigen overlay openen of het originele Chris 50-frame herstellen.
 
-Je kunt ook een bestaande foto kiezen. Sleep die in het kader en zoom met twee vingers (100–300%). Op de computer kun je ook dubbelklikken om te zoomen. Met het fotokader in focus verplaats je de foto met de pijltjestoetsen en zoom je met **+** en **−**. **Terug naar midden** of **Home** herstelt de oorspronkelijke uitsnede. De JPG gebruikt de gekozen plaatsing. Als live cameratoegang niet lukt, blijft de camera-app beschikbaar, maar daarin zie je het kader pas na de opname. Foto’s blijven in je browser; er is geen upload of account nodig. De app vraagt geen microfoontoegang.
+## Assets en uitrol
 
-## Deployment
-
-Een statische website zonder buildstap. Importeer de repository in Vercel als **Other** (output directory `.`). Een beveiligde HTTPS-pagina is nodig voor live cameratoegang.
-
-## Beperkingen
-
-- Camera-, afdruk- en HeyPhoto-gedrag moeten op een echte iPhone en printer worden getest.
-- Live camera-opnames gebruiken een gecentreerde uitsnede; galerijfoto’s zijn verstelbaar.
-- Direct printen vanuit de browser naar HeyPhoto is niet geïmplementeerd.
+- De originele Chris 50-overlay blijft `frame.png` met `frame.svg` als terugval. De losse themaframes en stickers staan onder `assets/`, inclusief een manifest met de uitsparingen en stickerpaden.
+- Bungee Shade, Shrikhand, Limelight, Playball, Source Serif 4, Inter, Ultra, Kaushan Script en Monoton zijn lokale WOFF2-lettertypen van Google Fonts. Hun oorspronkelijke licenties staan in `assets/fonts/`: Apache 2.0 voor Ultra, SIL Open Font License 1.1 voor de overige lettertypen. Bij het openen van de app zijn geen externe lettertypeverzoeken nodig.
+- Een statische website zonder buildstap. Importeer de repository in Vercel als **Other** (output directory `.`). HTTPS is nodig voor live cameratoegang.
+- Cameragedrag en de fysieke uitsnede van HeyPhoto moeten nog op een echte iPhone en printer worden gecontroleerd.

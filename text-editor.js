@@ -1,0 +1,484 @@
+'use strict';
+
+const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
+  const fonts = {
+    marquee: { name: 'Bungee Shade', weight: 400, fallback: 'sans-serif' },
+    retro: { name: 'Shrikhand', weight: 400, fallback: 'serif' },
+    deco: { name: 'Limelight', weight: 400, fallback: 'sans-serif' },
+    signature: { name: 'Playball', weight: 400, fallback: 'cursive' },
+    serif: { name: 'Source Serif 4', weight: 400, fallback: 'serif' },
+    sans: { name: 'Inter', weight: 400, fallback: 'sans-serif' },
+    circus: { name: 'Ultra', weight: 400, fallback: 'serif' },
+    'chris-script': { name: 'Kaushan Script', weight: 400, fallback: 'cursive' },
+    disco: { name: 'Monoton', weight: 400, fallback: 'sans-serif' },
+  };
+  const presets = ['legacy', 'chris', 'greenberry', 'custom'];
+  const stickerSets = {
+    chris: { vlaggetjes: 'Vlaggetjes', sterretjes: 'Sterretjes', bierpul: 'Bierpul', discobal: 'Discobal' },
+    greenberry: { 'greenberry-beeldmerk': 'Greenberry-logo', koraalster: 'Koraalster', olijftak: 'Olijftak',
+      parelmoerhart: 'Parelmoerhart', spiegelbes: 'Spiegelbes', zilverlint: 'Zilverlint', zilverster: 'Zilverster' },
+  };
+  const doodles = { krabbelhart: 'Krabbelhart', kronkelpijl: 'Kronkelpijl', sterkrabbel: 'Sterkrabbel', streepjes: 'Streepjes', lusje: 'Lusje' };
+  const stickerExists = (set, id) => Object.hasOwn(stickerSets[set] ?? {}, id) || Object.hasOwn(doodles, id);
+  const stickerPath = (set, id) => Object.hasOwn(doodles, id)
+    ? `assets/doodles/${id}.png` : `assets/${set === 'chris' ? 'chris50' : set}/stickers/${id}.png`;
+  const images = new Map(), pending = new Set();
+  const storageKey = 'photobooth-design-v1';
+  const limit = 16;
+  const minSize = 12, maxSize = 220, maxSticker = 538;
+  const get = id => document.getElementById(id);
+  const presetInput = get('design-preset'), textInput = get('design-text'), fontInput = get('design-font');
+  const sizeInput = get('design-size'), colorInput = get('design-color'), angleInput = get('design-angle');
+  const list = get('design-layers'), outline = get('design-selection');
+  const constrained = (value, min, max) => Math.min(max, Math.max(min, value));
+  const round = value => Math.round(value * 10) / 10;
+  const angleDegrees = value => ((value + 180) % 360 + 360) % 360 - 180;
+  const finite = (value, fallback, min, max) => Number.isFinite(value) ? constrained(value, min, max) : fallback;
+  const isColor = value => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value);
+  let layers = {
+    legacy: [], chris: [
+      { id: 'chris-title', text: 'Chris 50', font: 'circus', size: 50, color: '#362b1e', x: 55, y: 170, angle: 0 },
+      { id: 'chris-note', text: 'Dat was me toch een feestje!', font: 'chris-script', size: 36, color: '#362b1e', x: 55, y: 838, angle: 0 },
+    ],
+    greenberry: [
+      { id: 'gb-studio', text: 'Berries grow together.', font: 'deco', size: 23, color: '#50366f', x: 54, y: 753, angle: 0 },
+      { id: 'gb-note', text: 'You brighten my workday.', font: 'signature', size: 48, color: '#302832', x: 54, y: 813, angle: -2.4 },
+    ],
+    custom: [],
+  };
+  let preset = 'legacy', discoTop = true, selected = null, editing = false, changeQueued = false, saveTimer = 0;
+  let metrics = new Map(), customAvailable = false;
+  const loadedFonts = new Set();
+
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (!saved || saved.version !== 1) return;
+      if (presets.includes(saved.preset) && saved.preset !== 'custom') preset = saved.preset;
+      discoTop = saved.discoTop !== false;
+      for (const key of ['chris', 'greenberry']) {
+        const used = new Set();
+        if (!Array.isArray(saved.layers?.[key])) continue;
+        layers[key] = saved.layers[key].slice(0, limit).flatMap(row => {
+          if (!row || typeof row.id !== 'string' || used.has(row.id)) return [];
+          const sticker = row.type === 'sticker' && stickerExists(key, row.sticker);
+          if (!sticker && typeof row.text !== 'string') return [];
+          used.add(row.id);
+          const placement = { id: row.id, x: finite(row.x, 70, 0, width - 1), y: finite(row.y, 774, 0, height - 1),
+            angle: angleDegrees(finite(row.angle, 0, -180, 180)) };
+          return sticker
+            ? [{ ...placement, type: 'sticker', sticker: row.sticker, size: finite(row.size, 100, minSize, maxSticker) }]
+            : [{ ...placement, text: row.text.replace(/[\r\n]/g, ' ').slice(0, 120),
+                 font: Object.hasOwn(fonts, row.font) ? row.font : 'sans',
+                 size: finite(row.size, 40, minSize, maxSize), color: isColor(row.color) ? row.color : '#352444' }];
+        });
+      }
+    } catch { /* Local storage can be disabled. Editing still works for this page. */ }
+  }
+  function save() {
+    clearTimeout(saveTimer);
+    try {
+      const activePreset = preset === 'custom' ? 'legacy' : preset;
+      const { chris, greenberry } = layers;
+      localStorage.setItem(storageKey, JSON.stringify({ version: 1, preset: activePreset, discoTop, layers: { chris, greenberry } }));
+    } catch { /* The design remains available in the active page. */ }
+  }
+  function change({ store = true } = {}) {
+    if (store && preset !== 'custom') {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 140);
+    }
+    if (changeQueued) return;
+    changeQueued = true;
+    requestAnimationFrame(() => { changeQueued = false; onChange(); });
+  }
+  const layer = () => layers[preset].find(row => row.id === selected);
+  const cssFont = row => {
+    const f = fonts[row.font];
+    return `${f.style || 'normal'} ${f.weight} ${row.size}px "${f.name}", ${f.fallback}`;
+  };
+  function getSticker(row) {
+    const path = stickerPath(preset, row.sticker);
+    if (!images.has(path)) {
+      const image = new Image();
+      images.set(path, image);
+      pending.add(path);
+      const ready = () => { pending.delete(path); change({ store: false }); };
+      image.addEventListener('load', ready, { once: true });
+      image.addEventListener('error', ready, { once: true });
+      image.src = path;
+    }
+    return images.get(path);
+  }
+  function stickerBounds(row, image) {
+    const scale = row.size / Math.max(image.naturalWidth || 1, image.naturalHeight || 1);
+    const w = (image.naturalWidth || 1) * scale, h = (image.naturalHeight || 1) * scale;
+    return { left: -w / 2, right: w / 2, top: -h / 2, bottom: h / 2 };
+  }
+  function measure(ctx, row) {
+    ctx.font = cssFont(row);
+    const m = ctx.measureText(row.text || 'Aa');
+    const left = -m.actualBoundingBoxLeft || 0;
+    const right = Math.max(left + 8, m.actualBoundingBoxRight || m.width);
+    const ascent = m.actualBoundingBoxAscent || row.size * .72;
+    const descent = Math.max(0, m.actualBoundingBoxDescent || 0);
+    return { left, right, top: -ascent, bottom: descent };
+  }
+  function paint(ctx) {
+    metrics = new Map();
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    for (const row of layers[preset]) {
+      const image = row.type === 'sticker' ? getSticker(row) : null;
+      const bounds = image ? stickerBounds(row, image) : measure(ctx, row);
+      metrics.set(row.id, bounds);
+      if (image ? !image.naturalWidth : !row.text.trim()) continue;
+      ctx.save();
+      ctx.translate(row.x, row.y);
+      ctx.rotate(row.angle * Math.PI / 180);
+      if (image) ctx.drawImage(image, bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+      else {
+        ctx.fillStyle = row.color;
+        ctx.fillText(row.text, 0, 0);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+    drawOutline();
+  }
+  function drawOutline() {
+    const row = layer(), b = row && metrics.get(row.id);
+    outline.hidden = !editing || !b;
+    if (outline.hidden) return;
+    const padding = 6;
+    Object.assign(outline.style, {
+      left: `${row.x / width * 100}%`, top: `${row.y / height * 100}%`,
+      width: `${(b.right - b.left + padding * 2) / width * 100}%`,
+      height: `${(b.bottom - b.top + padding * 2) / height * 100}%`,
+      transform: `rotate(${row.angle}deg) translate(${(b.left - padding) / (b.right - b.left + padding * 2) * 100}%, ${(b.top - padding) / (b.bottom - b.top + padding * 2) * 100}%)`,
+    });
+  }
+  function rowLabel(row) {
+    return row.type === 'sticker' ? stickerSets[preset]?.[row.sticker] ?? doodles[row.sticker] : row.text.trim() || 'Lege tekst';
+  }
+  function drawStickers() {
+    const set = stickerSets[preset];
+    get('design-stickers').hidden = !set;
+    if (!set) return;
+    const option = ([id, name]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sticker-option';
+      button.dataset.sticker = id;
+      button.disabled = layers[preset].length >= limit;
+      button.title = name;
+      const image = new Image(), label = document.createElement('span');
+      image.src = stickerPath(preset, id);
+      image.alt = '';
+      label.textContent = name;
+      button.append(image, label);
+      return button;
+    };
+    get('design-sticker-options').replaceChildren(...Object.entries(set).map(option));
+    get('design-doodle-options').replaceChildren(...Object.entries(doodles).map(option));
+  }
+  function drawList() {
+    list.replaceChildren(...layers[preset].map(row => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'layer';
+      button.dataset.id = row.id;
+      button.setAttribute('aria-pressed', String(row.id === selected));
+      button.textContent = rowLabel(row);
+      return button;
+    }));
+    get('design-add').disabled = layers[preset].length >= limit;
+    for (const option of get('design-stickers').querySelectorAll('button[data-sticker]')) option.disabled = layers[preset].length >= limit;
+  }
+  function updateListLabel(row) {
+    const button = [...list.children].find(node => node.dataset.id === row.id);
+    if (button) button.textContent = rowLabel(row);
+  }
+  function updateSwatches() {
+    const row = layer();
+    for (const button of get('design-swatches').children)
+      button.setAttribute('aria-pressed', String(row?.color.toLowerCase() === button.dataset.color));
+  }
+  function updateSample() {
+    const row = layer();
+    if (!row || row.type === 'sticker') return;
+    const sample = get('design-font-sample');
+    sample.style.fontFamily = cssFont(row).split('px ')[1];
+    sample.style.fontWeight = fonts[row.font].weight;
+    sample.style.fontStyle = fonts[row.font].style || 'normal';
+  }
+  function syncValues() {
+    const row = layer();
+    if (!row) return;
+    if (document.activeElement !== sizeInput) sizeInput.value = round(row.size);
+    if (document.activeElement !== angleInput) angleInput.value = round(row.angle);
+  }
+  function showFields() {
+    const row = layer();
+    get('design-fields').hidden = !row;
+    const sticker = row?.type === 'sticker';
+    get('design-type-fields').hidden = !row || sticker;
+    get('design-colors').hidden = !row || sticker;
+    get('design-remove').textContent = sticker ? 'Verwijder sticker' : 'Verwijder tekst';
+    if (row) {
+      sizeInput.max = sticker ? maxSticker : maxSize;
+      sizeInput.value = round(row.size);
+      angleInput.value = round(row.angle);
+      if (!sticker) {
+        textInput.value = row.text;
+        fontInput.value = row.font;
+        colorInput.value = row.color;
+        updateSwatches();
+        updateSample();
+      }
+    }
+    drawOutline();
+  }
+  function select(id) {
+    if (selected === id) return;
+    selected = id;
+    for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.id === id));
+    showFields();
+  }
+  function syncPresetUi() {
+    presetInput.value = preset === 'legacy' ? '' : preset;
+    get('design-contents').hidden = preset === 'legacy';
+    get('design-top-container').hidden = preset !== 'greenberry';
+    get('design-help').textContent = preset === 'legacy'
+      ? 'Kies eerst Chris 50 of Greenberry.'
+      : 'Sleep een sticker of tekst. Knijp en draai met twee vingers.';
+  }
+  function setPreset(next) {
+    if (!presets.includes(next) || (next === 'custom' && !customAvailable)) return;
+    const changed = preset !== next;
+    preset = next;
+    syncPresetUi();
+    if (!changed) return;
+    selected = editing ? (layers[preset][0]?.id ?? null) : null;
+    clearGesture();
+    drawStickers();
+    drawList();
+    showFields();
+    change();
+  }
+  function setCustom() {
+    customAvailable = true;
+    presetInput.querySelector('[value=custom]').hidden = false;
+    presetInput.querySelector('[value=custom]').disabled = false;
+    setPreset('custom');
+    change({ store: false });
+  }
+  function update(values) {
+    const row = layer();
+    if (!row) return;
+    Object.assign(row, values);
+    syncValues();
+    change();
+  }
+  function setMode(active) {
+    if (editing === active) return;
+    editing = active;
+    get('design-panel').hidden = !active;
+    stage.classList.toggle('editing', active);
+    if (active) {
+      selected = layers[preset][0]?.id ?? null;
+      drawList();
+      showFields();
+      stage.setAttribute('aria-describedby', 'design-help design-keys');
+    } else {
+      clearGesture();
+      outline.hidden = true;
+      save();
+    }
+    onMode(active);
+  }
+  function normalizeSize(value, row = layer()) { return constrained(value, minSize, row?.type === 'sticker' ? maxSticker : maxSize); }
+  function nudgeSize(delta) {
+    const row = layer();
+    if (row) update({ size: normalizeSize(row.size + delta) });
+  }
+  function nudgeAngle(delta) {
+    const row = layer();
+    if (row) update({ angle: angleDegrees(row.angle + delta) });
+  }
+  get('design-open').onclick = () => setMode(true);
+  get('design-done').onclick = () => setMode(false);
+  presetInput.onchange = () => { if (presetInput.value) setPreset(presetInput.value); };
+  get('design-top').onchange = event => { discoTop = event.target.checked; change(); };
+  list.onclick = event => {
+    const button = event.target.closest('button[data-id]');
+    if (button) select(button.dataset.id);
+  };
+  const freshId = () => globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2);
+  get('design-stickers').onclick = event => {
+    const sticker = event.target.closest('button[data-sticker]')?.dataset.sticker;
+    if (!sticker || !stickerExists(preset, sticker) || layers[preset].length >= limit) return;
+    const row = { id: 'sticker-' + freshId(), type: 'sticker', sticker, size: 110, x: 470,
+      y: preset === 'chris' ? 143 : 103, angle: 0 };
+    layers[preset].push(row);
+    selected = row.id;
+    drawList();
+    showFields();
+    change();
+  };
+  get('design-add').onclick = () => {
+    if (preset === 'legacy' || layers[preset].length >= limit) return;
+    const row = { id: 'text-' + freshId(),
+      text: 'Jouw tekst', font: 'sans', size: 40, color: preset === 'greenberry' ? '#50366f' : '#2b2140',
+      x: 66, y: Math.min(921, 882 + layers[preset].length * 11), angle: 0 };
+    layers[preset].push(row);
+    selected = row.id;
+    drawList();
+    showFields();
+    change();
+    textInput.focus();
+    textInput.select();
+  };
+  get('design-remove').onclick = () => {
+    const index = layers[preset].findIndex(row => row.id === selected);
+    if (index < 0) return;
+    layers[preset].splice(index, 1);
+    selected = layers[preset][Math.min(index, layers[preset].length - 1)]?.id ?? null;
+    drawList();
+    showFields();
+    change();
+    const item = [...list.children].find(child => child.dataset.id === selected);
+    (item ?? get('design-add')).focus({ preventScroll: true });
+  };
+  textInput.oninput = () => {
+    const row = layer();
+    if (!row) return;
+    update({ text: textInput.value });
+    updateListLabel(row);
+  };
+  fontInput.onchange = () => {
+    if (!Object.hasOwn(fonts, fontInput.value)) return;
+    update({ font: fontInput.value });
+    updateSample();
+  };
+  colorInput.oninput = () => { if (isColor(colorInput.value)) { update({ color: colorInput.value }); updateSwatches(); } };
+  get('design-swatches').onclick = event => {
+    const value = event.target.closest('button[data-color]')?.dataset.color;
+    if (!isColor(value)) return;
+    colorInput.value = value;
+    update({ color: value });
+    updateSwatches();
+  };
+  sizeInput.onchange = () => {
+    const value = Number(sizeInput.value);
+    if (sizeInput.value !== '' && Number.isFinite(value)) update({ size: normalizeSize(value) });
+    if (layer()) sizeInput.value = round(layer().size);
+  };
+  angleInput.onchange = () => {
+    const value = Number(angleInput.value);
+    if (angleInput.value !== '' && Number.isFinite(value)) update({ angle: angleDegrees(value) });
+    if (layer()) angleInput.value = round(layer().angle);
+  };
+  get('design-smaller').onclick = () => nudgeSize(-5);
+  get('design-larger').onclick = () => nudgeSize(5);
+
+  const pointers = new Map();
+  let gesture = null;
+  function clearGesture() {
+    const previous = [...pointers.keys()];
+    pointers.clear();
+    gesture = null;
+    for (const id of previous) if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+  }
+  const point = event => {
+    const r = stage.getBoundingClientRect();
+    return { x: (event.clientX - r.left) * width / r.width, y: (event.clientY - r.top) * height / r.height };
+  };
+  const rotate = (x, y, angle) => ({ x: x * Math.cos(angle) - y * Math.sin(angle), y: x * Math.sin(angle) + y * Math.cos(angle) });
+  function contains(row, point) {
+    const b = metrics.get(row.id);
+    if (!b) return false;
+    const p = rotate(point.x - row.x, point.y - row.y, -row.angle * Math.PI / 180);
+    const pad = 15;
+    return p.x >= b.left - pad && p.x <= b.right + pad && p.y >= b.top - pad && p.y <= b.bottom + pad;
+  }
+  function shape() {
+    const [a, b] = pointers.values();
+    if (!a) return null;
+    if (!b) return { x: a.x, y: a.y, distance: 0, angle: 0 };
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+      distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), angle: Math.atan2(b.y - a.y, b.x - a.x) };
+  }
+  function rebaseGesture() {
+    const row = layer(), current = shape();
+    gesture = row && current ? { start: current, row: { ...row } } : null;
+  }
+  stage.addEventListener('pointerdown', event => {
+    if (!editing || event.button !== 0 || pointers.size >= 2) return;
+    const p = point(event);
+    if (!pointers.size) {
+      // Prefer the selected text when boxes overlap; otherwise use the visually top layer.
+      const current = layer();
+      const hit = current && contains(current, p) ? current : [...layers[preset]].reverse().find(row => contains(row, p));
+      if (!hit) return;
+      select(hit.id);
+      stage.focus({ preventScroll: true });
+    }
+    stage.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, p);
+    rebaseGesture();
+  });
+  stage.addEventListener('pointermove', event => {
+    if (!gesture || !pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, point(event));
+    const { start, row } = gesture, now = shape();
+    const size = start.distance ? normalizeSize(row.size * now.distance / start.distance, row) : row.size;
+    const ratio = size / row.size;
+    const radians = start.distance ? now.angle - start.angle : 0;
+    const offset = rotate((row.x - start.x) * ratio, (row.y - start.y) * ratio, radians);
+    update({ x: constrained(now.x + offset.x, 0, width - 1), y: constrained(now.y + offset.y, 0, height - 1),
+      size, angle: angleDegrees(row.angle + radians * 180 / Math.PI) });
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(event, e => {
+    if (pointers.delete(e.pointerId)) rebaseGesture();
+  });
+  stage.addEventListener('keydown', event => {
+    const row = layer();
+    if (!editing || !row || event.altKey || event.ctrlKey || event.metaKey) return;
+    const step = event.shiftKey ? 20 : 5;
+    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (Object.hasOwn(moves, event.key)) {
+      const [x, y] = moves[event.key];
+      update({ x: constrained(row.x + x, 0, width - 1), y: constrained(row.y + y, 0, height - 1) });
+    } else if (['+', '='].includes(event.key)) nudgeSize(step);
+    else if (['-', '−'].includes(event.key)) nudgeSize(-step);
+    else if (event.key.toLowerCase() === 'q') nudgeAngle(-step);
+    else if (event.key.toLowerCase() === 'e') nudgeAngle(step);
+    else return;
+    event.preventDefault();
+  });
+  addEventListener('pagehide', save);
+  restore();
+  syncPresetUi();
+  get('design-top').checked = discoTop;
+  drawStickers();
+  drawList();
+  showFields();
+  for (const [key, f] of Object.entries(fonts)) {
+    const loading = document.fonts?.load(`${f.style || 'normal'} ${f.weight} 40px "${f.name}"`, 'Aa Photobooth');
+    if (loading) void loading.catch(() => {}).then(() => {
+      loadedFonts.add(key);
+      change({ store: false });
+    });
+    else loadedFonts.add(key);
+  }
+
+  return { paint, setPreset, setCustom, get preset() { return preset; }, get editing() { return editing; },
+    get discoTop() { return discoTop; },
+    get ready() {
+      return layers[preset].every(row => row.type === 'sticker'
+        ? images.has(stickerPath(preset, row.sticker)) && !pending.has(stickerPath(preset, row.sticker))
+        : !row.text.trim() || loadedFonts.has(row.font));
+    } };
+};
