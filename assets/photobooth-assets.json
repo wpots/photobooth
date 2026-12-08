@@ -1,0 +1,368 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 638,
+    "height": 969
+  },
+  "themes": [
+    {
+      "id": "chris50",
+      "label": "Chris 50",
+      "frame": "chris50/frame.png",
+      "photoWindow": {
+        "x": 27,
+        "y": 190,
+        "width": 584,
+        "height": 584
+      },
+      "stickers": [
+        {
+          "id": "vlaggetjes",
+          "label": "Vlaggetjes",
+          "src": "chris50/stickers/vlaggetjes.png"
+        },
+        {
+          "id": "sterretjes",
+          "label": "Gouden sterretjes",
+          "src": "chris50/stickers/sterretjes.png"
+        },
+        {
+          "id": "bierpul",
+          "label": "Bierpul",
+          "src": "chris50/stickers/bierpul.png"
+        },
+        {
+          "id": "discobal",
+          "label": "Discobal",
+          "src": "chris50/stickers/discobal.png"
+        },
+        {
+          "id": "chris50-feestbord",
+          "label": "Chris 50-feestbord",
+          "src": "chris50/stickers/chris50-feestbord.png"
+        },
+        {
+          "id": "feest-tekstballon",
+          "label": "Feest-tekstballon",
+          "src": "chris50/stickers/feest-tekstballon.png"
+        }
+      ]
+    },
+    {
+      "id": "greenberry",
+      "label": "Greenberry",
+      "frame": "greenberry/frame.png",
+      "photoWindow": {
+        "x": 27,
+        "y": 150,
+        "width": 584,
+        "height": 584
+      },
+      "stickers": [
+        {
+          "id": "greenberry-beeldmerk",
+          "label": "Greenberry-beeldmerk",
+          "src": "greenberry/stickers/greenberry-beeldmerk.png"
+        },
+        {
+          "id": "koraalster",
+          "label": "Koraalster",
+          "src": "greenberry/stickers/koraalster.png"
+        },
+        {
+          "id": "olijftak",
+          "label": "Olijftak",
+          "src": "greenberry/stickers/olijftak.png"
+        },
+        {
+          "id": "eucalyptus",
+          "label": "Eucalyptus",
+          "src": "greenberry/stickers/eucalyptus.png"
+        },
+        {
+          "id": "rozemarijn",
+          "label": "Rozemarijn",
+          "src": "greenberry/stickers/rozemarijn.png"
+        },
+        {
+          "id": "parelmoerhart",
+          "label": "Parelmoerhart",
+          "src": "greenberry/stickers/parelmoerhart.png"
+        },
+        {
+          "id": "spiegelbes",
+          "label": "Spiegelbes",
+          "src": "greenberry/stickers/spiegelbes.png"
+        },
+        {
+          "id": "zilverlint",
+          "label": "Zilverlint",
+          "src": "greenberry/stickers/zilverlint.png"
+        },
+        {
+          "id": "zilverster",
+          "label": "Zilverster",
+          "src": "greenberry/stickers/zilverster.png"
+        },
+        {
+          "id": "disco-glinsters",
+          "label": "Disco-glinsters",
+          "src": "greenberry/stickers/disco-glinsters.png"
+        }
+      ]
+    }
+  ],
+  "sharedStickers": [
+    {
+      "id": "krabbelhart",
+      "label": "Krabbelhart",
+      "src": "doodles/krabbelhart.png"
+    },
+    {
+      "id": "kronkelpijl",
+      "label": "Kronkelpijl",
+      "src": "doodles/kronkelpijl.png"
+    },
+    {
+      "id": "sterkrabbel",
+      "label": "Sterkrabbel",
+      "src": "doodles/sterkrabbel.png"
+    },
+    {
+      "id": "streepjes",
+      "label": "Streepjes",
+      "src": "doodles/streepjes.png"
+    },
+    {
+      "id": "lusje",
+      "label": "Lusje",
+      "src": "doodles/lusje.png"
+    },
+    {
+      "id": "bolletjesijs",
+      "label": "Bolletjesijs",
+      "src": "doodles/bolletjesijs.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "waterijsje",
+      "label": "Waterijsje",
+      "src": "doodles/waterijsje.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "dubbelhart",
+      "label": "Dubbel hart",
+      "src": "doodles/dubbelhart.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "lief-hart",
+      "label": "Lief hart",
+      "src": "doodles/lief-hart.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "gestikt-hart",
+      "label": "Gestikt hart",
+      "src": "doodles/gestikt-hart.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "hartpijl",
+      "label": "Hartpijl",
+      "src": "doodles/hartpijl.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "speelse-pijl",
+      "label": "Speelse pijl",
+      "src": "doodles/speelse-pijl.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "palmboompje",
+      "label": "Palmboompje",
+      "src": "doodles/palmboompje.png",
+      "group": "Op pad"
+    },
+    {
+      "id": "strikje",
+      "label": "Strikje",
+      "src": "doodles/strikje.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "ruimte-raketje",
+      "label": "Ruimteraketje",
+      "src": "doodles/ruimte-raketje.png",
+      "group": "Op pad"
+    },
+    {
+      "id": "kadootje",
+      "label": "Kadootje",
+      "src": "doodles/kadootje.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "lieve-brief",
+      "label": "Lieve brief",
+      "src": "doodles/lieve-brief.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "vogeltje",
+      "label": "Vogeltje",
+      "src": "doodles/vogeltje.png",
+      "group": "Dieren"
+    },
+    {
+      "id": "zeilbootje",
+      "label": "Zeilbootje",
+      "src": "doodles/zeilbootje.png",
+      "group": "Op pad"
+    },
+    {
+      "id": "papieren-vliegtuig",
+      "label": "Papieren vliegtuig",
+      "src": "doodles/papieren-vliegtuig.png",
+      "group": "Op pad"
+    },
+    {
+      "id": "konijntje",
+      "label": "Konijntje",
+      "src": "doodles/konijntje.png",
+      "group": "Dieren"
+    },
+    {
+      "id": "poesje",
+      "label": "Poesje",
+      "src": "doodles/poesje.png",
+      "group": "Dieren"
+    },
+    {
+      "id": "hondje",
+      "label": "Hondje",
+      "src": "doodles/hondje.png",
+      "group": "Dieren"
+    },
+    {
+      "id": "margrietje",
+      "label": "Margrietje",
+      "src": "doodles/margrietje.png",
+      "group": "Bloemen"
+    },
+    {
+      "id": "tulpje",
+      "label": "Tulpje",
+      "src": "doodles/tulpje.png",
+      "group": "Bloemen"
+    },
+    {
+      "id": "wilde-bloemetjes",
+      "label": "Wilde bloemetjes",
+      "src": "doodles/wilde-bloemetjes.png",
+      "group": "Bloemen"
+    }
+  ],
+  "silverStickers": [
+    {
+      "id": "sterrenregen",
+      "label": "Sterrenregen",
+      "src": "zilver/sterrenregen.png"
+    },
+    {
+      "id": "lichtgordijn",
+      "label": "Lichtgordijn",
+      "src": "zilver/lichtgordijn.png"
+    },
+    {
+      "id": "vonkenster",
+      "label": "Vonkenster",
+      "src": "zilver/vonkenster.png"
+    },
+    {
+      "id": "parelslinger",
+      "label": "Parelslinger",
+      "src": "zilver/parelslinger.png"
+    }
+  ],
+  "goldStickers": [
+    {
+      "id": "champagnestrik",
+      "label": "Champagnestrik",
+      "src": "champagne-goud/champagnestrik.png"
+    },
+    {
+      "id": "discohart",
+      "label": "Discohart",
+      "src": "champagne-goud/discohart.png"
+    },
+    {
+      "id": "gouden-lichtflitsen",
+      "label": "Gouden lichtflitsen",
+      "src": "champagne-goud/gouden-lichtflitsen.png"
+    },
+    {
+      "id": "foliesnippers",
+      "label": "Foliesnippers",
+      "src": "champagne-goud/foliesnippers.png"
+    },
+    {
+      "id": "gouden-confettirand",
+      "label": "Gouden confettirand",
+      "src": "goud/gouden-confettirand.png"
+    },
+    {
+      "id": "gouden-confettihoek",
+      "label": "Gouden confettihoek",
+      "src": "goud/gouden-confettihoek.png"
+    },
+    {
+      "id": "champagne-confettistipjes",
+      "label": "Champagne confettistipjes",
+      "src": "goud/champagne-confettistipjes.png"
+    },
+    {
+      "id": "gouden-krullint",
+      "label": "Gouden krullint",
+      "src": "goud/gouden-krullint.png"
+    },
+    {
+      "id": "gouden-discoglinsters",
+      "label": "Gouden discoglinsters",
+      "src": "goud/gouden-discoglinsters.png"
+    },
+    {
+      "id": "zwartgouden-lint",
+      "label": "Zwartgouden lint",
+      "src": "goud/zwartgouden-lint.png"
+    },
+    {
+      "id": "feestje-banner",
+      "label": "Feestje-banner",
+      "src": "goud/feestje-banner.png"
+    },
+    {
+      "id": "gouden-discobal",
+      "label": "Gouden discobal",
+      "src": "goud/gouden-discobal.png"
+    },
+    {
+      "id": "zwartgouden-ballonnen",
+      "label": "Zwartgouden ballonnen",
+      "src": "goud/zwartgouden-ballonnen.png"
+    }
+  ],
+  "neutralFrame": {
+    "id": "blank",
+    "label": "Blanco",
+    "color": "#ffffff",
+    "photoWindow": {
+      "x": 27,
+      "y": 192,
+      "width": 584,
+      "height": 584
+    }
+  }
+}
