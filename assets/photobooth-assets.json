@@ -127,6 +127,132 @@
       "id": "lusje",
       "label": "Lusje",
       "src": "doodles/lusje.png"
+    },
+    {
+      "id": "bolletjesijs",
+      "label": "Bolletjesijs",
+      "src": "doodles/bolletjesijs.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "waterijsje",
+      "label": "Waterijsje",
+      "src": "doodles/waterijsje.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "dubbelhart",
+      "label": "Dubbel hart",
+      "src": "doodles/dubbelhart.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "lief-hart",
+      "label": "Lief hart",
+      "src": "doodles/lief-hart.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "gestikt-hart",
+      "label": "Gestikt hart",
+      "src": "doodles/gestikt-hart.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "hartpijl",
+      "label": "Hartpijl",
+      "src": "doodles/hartpijl.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "speelse-pijl",
+      "label": "Speelse pijl",
+      "src": "doodles/speelse-pijl.png",
+      "group": "Hartjes & pijlen"
+    },
+    {
+      "id": "palmboompje",
+      "label": "Palmboompje",
+      "src": "doodles/palmboompje.png",
+      "group": "Op pad"
+    },
+    {
+      "id": "strikje",
+      "label": "Strikje",
+      "src": "doodles/strikje.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "ruimte-raketje",
+      "label": "Ruimteraketje",
+      "src": "doodles/ruimte-raketje.png",
+      "group": "Op pad"
+    },
+    {
+      "id": "kadootje",
+      "label": "Kadootje",
+      "src": "doodles/kadootje.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "lieve-brief",
+      "label": "Lieve brief",
+      "src": "doodles/lieve-brief.png",
+      "group": "Lief & feest"
+    },
+    {
+      "id": "vogeltje",
+      "label": "Vogeltje",
+      "src": "doodles/vogeltje.png",
+      "group": "Dieren"
+    },
+    {
+      "id": "zeilbootje",
+      "label": "Zeilbootje",
+      "src": "doodles/zeilbootje.png",
+      "group": "Op pad"
+    },
+    {
+      "id": "papieren-vliegtuig",
+      "label": "Papieren vliegtuig",
+      "src": "doodles/papieren-vliegtuig.png",
+      "group": "Op pad"
+    },
+    {
+      "id": "konijntje",
+      "label": "Konijntje",
+      "src": "doodles/konijntje.png",
+      "group": "Dieren"
+    },
+    {
+      "id": "poesje",
+      "label": "Poesje",
+      "src": "doodles/poesje.png",
+      "group": "Dieren"
+    },
+    {
+      "id": "hondje",
+      "label": "Hondje",
+      "src": "doodles/hondje.png",
+      "group": "Dieren"
+    },
+    {
+      "id": "margrietje",
+      "label": "Margrietje",
+      "src": "doodles/margrietje.png",
+      "group": "Bloemen"
+    },
+    {
+      "id": "tulpje",
+      "label": "Tulpje",
+      "src": "doodles/tulpje.png",
+      "group": "Bloemen"
+    },
+    {
+      "id": "wilde-bloemetjes",
+      "label": "Wilde bloemetjes",
+      "src": "doodles/wilde-bloemetjes.png",
+      "group": "Bloemen"
     }
   ],
   "silverStickers": [

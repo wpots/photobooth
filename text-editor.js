@@ -16,6 +16,14 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     calligraphy: { name: 'Lavishly Yours', weight: 400, fallback: 'cursive' },
   };
   const presets = ['legacy', 'chris', 'greenberry', 'custom'];
+  const doodleSections = [
+    { label: "Lief & feest", entries: { "bolletjesijs": "Bolletjesijs", "waterijsje": "Waterijsje", "strikje": "Strikje", "kadootje": "Kadootje", "lieve-brief": "Lieve brief" } },
+    { label: "Hartjes & pijlen", entries: { "dubbelhart": "Dubbel hart", "lief-hart": "Lief hart", "gestikt-hart": "Gestikt hart", "hartpijl": "Hartpijl", "speelse-pijl": "Speelse pijl" } },
+    { label: "Op pad", entries: { "palmboompje": "Palmboompje", "ruimte-raketje": "Ruimteraketje", "zeilbootje": "Zeilbootje", "papieren-vliegtuig": "Papieren vliegtuig" } },
+    { label: "Dieren", entries: { "vogeltje": "Vogeltje", "konijntje": "Konijntje", "poesje": "Poesje", "hondje": "Hondje" } },
+    { label: "Bloemen", entries: { "margrietje": "Margrietje", "tulpje": "Tulpje", "wilde-bloemetjes": "Wilde bloemetjes" } },
+    { label: "Krabbels", entries: { "krabbelhart": "Krabbelhart", "kronkelpijl": "Kronkelpijl", "sterkrabbel": "Sterkrabbel", "streepjes": "Streepjes", "lusje": "Lusje" } },
+  ];
   const stickerSets = {
     chris: { prefix: 'chris50/stickers/', entries: {
       vlaggetjes: 'Vlaggetjes', sterretjes: 'Gouden sterretjes', bierpul: 'Bierpul', discobal: 'Discobal',
@@ -26,9 +34,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       parelmoerhart: 'Parelmoerhart', spiegelbes: 'Spiegelbes', zilverlint: 'Zilverlint', zilverster: 'Zilverster',
       'disco-glinsters': 'Disco-glinsters',
     } },
-    doodles: { prefix: 'doodles/', entries: {
-      krabbelhart: 'Krabbelhart', kronkelpijl: 'Kronkelpijl', sterkrabbel: 'Sterkrabbel', streepjes: 'Streepjes', lusje: 'Lusje',
-    } },
+    doodles: { prefix: 'doodles/', entries: Object.assign({}, ...doodleSections.map(section => section.entries)) },
     silver: { prefix: 'zilver/', entries: {
       sterrenregen: 'Sterrenregen', lichtgordijn: 'Lichtgordijn', vonkenster: 'Vonkenster', parelslinger: 'Parelslinger',
     } },
@@ -176,11 +182,19 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   function rowLabel(row) {
     return row.type === 'sticker' ? stickerCatalog[row.sticker].label : row.text.trim() || 'Lege tekst';
   }
+  const stickerScroll = get('design-sticker-scroll');
+  const stickerMore = get('design-sticker-more');
+  function updateStickerScroll() {
+    const more = stickerScroll.scrollTop + stickerScroll.clientHeight + 2 < stickerScroll.scrollHeight;
+    stickerMore.classList.toggle('has-more', stickerScroll.clientHeight > 0 && more);
+  }
+  stickerScroll.addEventListener('scroll', updateStickerScroll, { passive: true });
+  window.addEventListener('resize', updateStickerScroll);
   function drawStickers() {
     const choices = get('design-sticker-options'), set = stickerSets[activeCategory];
     for (const button of get('design-categories').children)
       button.setAttribute('aria-pressed', String(button.dataset.category === activeCategory));
-    choices.replaceChildren(...Object.entries(set.entries).map(([id, label]) => {
+    const option = ([id, label]) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'sticker-option';
@@ -193,8 +207,17 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       name.textContent = label;
       button.append(image, name);
       return button;
-    }));
-    choices.scrollTop = 0;
+    };
+    if (activeCategory === 'doodles') {
+      choices.replaceChildren(...doodleSections.flatMap(({ label, entries }) => {
+        const heading = document.createElement('h3');
+        heading.className = 'sticker-heading';
+        heading.textContent = label;
+        return [heading, ...Object.entries(entries).map(option)];
+      }));
+    } else choices.replaceChildren(...Object.entries(set.entries).map(option));
+    stickerScroll.scrollTop = 0;
+    requestAnimationFrame(updateStickerScroll);
   }
   function drawList() {
     list.replaceChildren(...layers[preset].map(row => {
@@ -208,7 +231,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     }));
     get('design-add').disabled = layers[preset].length >= limit;
     get('design-empty').hidden = Boolean(layers[preset].length);
-    for (const option of get('design-sticker-options').children) option.disabled = layers[preset].length >= limit;
+    for (const option of get('design-sticker-options').querySelectorAll('button[data-sticker]')) option.disabled = layers[preset].length >= limit;
   }
   function updateListLabel(row) {
     const button = [...list.children].find(node => node.dataset.id === row.id);
@@ -261,6 +284,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     if (!editing || (preset === 'legacy' && kind !== 'frame')) return;
     activeSheet = kind;
     sheet.hidden = false;
+    sheet.classList.toggle('sticker-shelf', kind === 'stickers');
     get('design-title').textContent = { frame: 'Frame', stickers: 'Stickers', text: 'Tekst', layers: 'Lagen' }[kind];
     get('sheet-frame').hidden = kind !== 'frame';
     get('sheet-stickers').hidden = kind !== 'stickers';
