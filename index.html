@@ -27,6 +27,14 @@
     .secondary { background: #292929; color: #f8e6ba }
     button:disabled { opacity: .48; cursor: default }
     :focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+    .stage.editable { touch-action: none; cursor: grab; user-select: none }
+    .stage.editable:active { cursor: grabbing }
+    .crop-controls { margin: 0 0 12px }
+    #crop-help { color: #ddd; font-size: 14px; margin: 0 0 5px }
+    .crop-zoom { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center; gap: 8px; text-align: left }
+    .crop-zoom input { width: 100%; margin: 0; min-height: 44px; accent-color: #e8c46d }
+    .crop-zoom output { font-size: 13px; font-variant-numeric: tabular-nums }
+    .crop-controls button { display: inline-block; width: auto; margin: 2px 0 0; font-size: 14px }
     .camera-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px }
     .camera-options button { margin: 0 }
     .file-input { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
@@ -41,11 +49,20 @@
 <main>
   <h1>CHRIS 50</h1>
   <p>Dat was me toch een feestje!</p>
-  <div class="stage">
+  <div id="stage" class="stage" role="group" aria-label="Fotokader">
     <span id="hint">Maak je eerste feestfoto</span>
     <video id="live" autoplay muted playsinline aria-label="Live camerabeeld" hidden></video>
     <div id="overlay" aria-hidden="true"></div>
     <canvas id="out" width="638" height="969" role="img" aria-label="Foto in het feestframe" hidden></canvas>
+  </div>
+  <div id="crop-controls" class="crop-controls" hidden>
+    <p id="crop-help">Sleep de foto om te verplaatsen. Zoom met twee vingers of de schuif.</p>
+    <div class="crop-zoom">
+      <label for="zoom">Zoom</label>
+      <input id="zoom" type="range" min="100" max="300" value="100" aria-valuetext="100%">
+      <output id="zoom-value" for="zoom" aria-hidden="true">100%</output>
+    </div>
+    <button id="reset-crop" type="button" class="secondary">Terug naar midden</button>
   </div>
   <div id="start-actions">
     <button id="open" type="button">Camera openen</button>
@@ -76,9 +93,10 @@
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d');
+const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
 const width = canvas.width, height = canvas.height;
-let photo, frame, frameURL, jpeg, stream, cameraTimer;
+let photo, frame, frameURL, jpeg, stream, cameraTimer, crop;
+let paintRequest = 0, exportTimer;
 let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
 const status = message => { $('status').textContent = message; };
 
@@ -92,10 +110,10 @@ function loadImage(url) {
 }
 
 // Identical to object-fit: cover with a centered object-position on the live video.
-function drawCover(context, source, sourceWidth, sourceHeight) {
-  const scale = Math.max(width / sourceWidth, height / sourceHeight);
+function drawCover(context, source, sourceWidth, sourceHeight, placement) {
+  const scale = Math.max(width / sourceWidth, height / sourceHeight) * (placement?.zoom ?? 1);
   const w = sourceWidth * scale, h = sourceHeight * scale;
-  context.drawImage(source, (width - w) / 2, (height - h) / 2, w, h);
+  context.drawImage(source, (width - w) / 2 + (placement?.x ?? 0), (height - h) / 2 + (placement?.y ?? 0), w, h);
 }
 
 function show() {
@@ -108,28 +126,121 @@ function show() {
   $('overlay').hidden = composed;
   canvas.hidden = !composed;
   $('hint').hidden = live || composed;
+  setCropVisible(composed && Boolean(crop));
   if (ready) clearTimeout(cameraTimer);
   $('take').disabled = !ready || !frame;
   $('flip').disabled = !ready;
   $('share').disabled = $('save').disabled = !composed || !jpeg;
 }
 
-function compose() {
+function compose(deferExport = false) {
+  cancelAnimationFrame(paintRequest);
+  paintRequest = 0;
+  clearTimeout(exportTimer);
   const stamp = ++exportVersion;
   jpeg = null;
   show();
   if (!photo || !frame) return;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, width, height);
-  drawCover(ctx, photo, photo.naturalWidth || photo.width, photo.naturalHeight || photo.height);
+  drawCover(ctx, photo, photo.naturalWidth || photo.width, photo.naturalHeight || photo.height, crop);
   ctx.drawImage(frame, 0, 0, width, height);
-  canvas.toBlob(blob => {
+  const encode = () => canvas.toBlob(blob => {
     if (stamp !== exportVersion) return;
     jpeg = blob;
     show();
     if (mode === 'idle') status(blob ? 'Klaar om te bewaren of te printen.' : 'Foto kon niet worden opgeslagen.');
   }, 'image/jpeg', 0.98);
+  if (deferExport) exportTimer = setTimeout(encode, 120);
+  else encode();
 }
+function queueCropPaint() {
+  if (paintRequest) return;
+  ++exportVersion;
+  clearTimeout(exportTimer);
+  jpeg = null;
+  show();
+  paintRequest = requestAnimationFrame(() => compose(true));
+}
+
+const activePointers = new Map();
+let gesture = null;
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const defaultCrop = () => ({ zoom: 1, x: 0, y: 0 });
+function setCropVisible(visible) {
+  $('crop-controls').hidden = !visible;
+  stage.classList.toggle('editable', visible);
+  stage.tabIndex = visible ? 0 : -1;
+  if (visible) stage.setAttribute('aria-description', 'Sleep of gebruik de pijltjestoetsen om de foto te verplaatsen.');
+  else {
+    stage.removeAttribute('aria-description');
+    activePointers.clear();
+    gesture = null;
+  }
+}
+function setCropReadout(zoom) {
+  const value = Math.round(100 * zoom);
+  $('zoom').value = value;
+  $('zoom').setAttribute('aria-valuetext', value + '%');
+  $('zoom-value').textContent = value + '%';
+}
+function placePhoto(zoom, x, y) {
+  if (!crop || !photo || mode !== 'idle') return;
+  const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight) * zoom;
+  const limitX = Math.max(0, (photo.naturalWidth * scale - width) / 2);
+  const limitY = Math.max(0, (photo.naturalHeight * scale - height) / 2);
+  crop = { zoom, x: clamp(x, -limitX, limitX), y: clamp(y, -limitY, limitY) };
+  setCropReadout(zoom);
+  queueCropPaint();
+}
+$('zoom').oninput = event => {
+  if (!crop) return;
+  const zoom = Number(event.target.value) / 100, factor = zoom / crop.zoom;
+  placePhoto(zoom, crop.x * factor, crop.y * factor);
+};
+$('reset-crop').onclick = () => placePhoto(1, 0, 0);
+
+function point(event) {
+  const rect = stage.getBoundingClientRect();
+  return { x: (event.clientX - rect.left) * width / rect.width - width / 2,
+    y: (event.clientY - rect.top) * height / rect.height - height / 2 };
+}
+function pointerShape() {
+  const [a, b] = activePointers.values();
+  if (!a) return null;
+  return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
+    : { ...a, distance: 0 };
+}
+function startGesture() {
+  const shape = pointerShape();
+  gesture = crop && shape ? { shape, crop: { ...crop } } : null;
+}
+stage.addEventListener('pointerdown', event => {
+  if (!crop || !stage.classList.contains('editable') || event.button !== 0 || activePointers.size >= 2) return;
+  stage.setPointerCapture(event.pointerId);
+  activePointers.set(event.pointerId, point(event));
+  startGesture();
+});
+stage.addEventListener('pointermove', event => {
+  if (!gesture || !activePointers.has(event.pointerId)) return;
+  activePointers.set(event.pointerId, point(event));
+  const now = pointerShape(), start = gesture.shape, initial = gesture.crop;
+  const zoom = start.distance ? clamp(initial.zoom * now.distance / start.distance, 1, 3) : initial.zoom;
+  const factor = zoom / initial.zoom;
+  placePhoto(zoom, now.x - (start.x - initial.x) * factor, now.y - (start.y - initial.y) * factor);
+});
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(name, event => {
+  if (activePointers.delete(event.pointerId)) startGesture();
+});
+stage.addEventListener('keydown', event => {
+  if (!crop || !stage.classList.contains('editable')) return;
+  const step = event.shiftKey ? 40 : 10;
+  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+  if (!Object.hasOwn(moves, event.key)) return;
+  event.preventDefault();
+  const [x, y] = moves[event.key];
+  placePhoto(crop.zoom, crop.x + x, crop.y + y);
+});
 
 async function setFrame(file) {
   const stamp = ++frameVersion;
@@ -224,6 +335,7 @@ $('stop').onclick = () => closeCamera('', true);
 $('flip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; void openCamera(); };
 $('take').onclick = () => {
   if ($('take').disabled) return;
+  crop = null;
   photo = document.createElement('canvas');
   photo.width = width;
   photo.height = height;
@@ -239,7 +351,12 @@ for (const id of ['camera', 'gallery']) $(id).onchange = async event => {
   event.target.value = '';
   if (!file) return;
   const url = URL.createObjectURL(file);
-  try { photo = await loadImage(url); compose(); }
+  try {
+    photo = await loadImage(url);
+    crop = defaultCrop();
+    setCropReadout(crop.zoom);
+    compose();
+  }
   catch { status('Afbeelding kon niet worden geopend.'); }
   finally { URL.revokeObjectURL(url); }
 };
