@@ -13,6 +13,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     disco: { name: 'Monoton', weight: 400, fallback: 'sans-serif' },
     bodoni: { name: 'Bodoni Moda', weight: 600, fallback: 'serif' },
     cormorant: { name: 'Cormorant Garamond', weight: 600, style: 'italic', fallback: 'serif' },
+    calligraphy: { name: 'Lavishly Yours', weight: 400, fallback: 'cursive' },
   };
   const presets = ['legacy', 'chris', 'greenberry', 'custom'];
   const stickerSets = {
