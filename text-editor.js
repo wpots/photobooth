@@ -1,6 +1,6 @@
 'use strict';
 
-const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
+const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode }) => {
   const fonts = {
     marquee: { name: 'Bungee Shade', weight: 400, fallback: 'sans-serif' },
     retro: { name: 'Shrikhand', weight: 400, fallback: 'serif' },
@@ -57,6 +57,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   const textInput = get('design-text'), fontInput = get('design-font');
   const sizeInput = get('design-size'), colorInput = get('design-color');
   const sheet = get('design-sheet'), toolbar = get('design-toolbar');
+  const sheetButtons = toolbar.querySelectorAll('button[data-sheet]'), undoButton = get('design-undo');
   const list = get('design-layers'), outline = get('design-selection');
   const constrained = (value, min, max) => Math.min(max, Math.max(min, value));
   const round = value => Math.round(value * 10) / 10;
@@ -73,44 +74,63 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     Object.entries(builtInV1[row.id]).every(([key, value]) => typeof value === 'number'
       ? Number.isFinite(row[key]) && Math.abs(row[key] - value) < 1e-8 : row[key] === value);
   let layers = { legacy: [], blank: [], chris: [], greenberry: [], custom: [] };
+  let blankHistory = [];
+  const undoDepth = 30;
+  let undoSteps = [], undoGroup = null, undoPreset = null;
   let preset = 'legacy', selected = null, editing = false, changeQueued = false, saveTimer = 0;
   let activeSheet = null, activeCategory = 'chris', focusReturn = null, needsMigration = false;
   let metrics = new Map(), customAvailable = false;
   const loadedFonts = new Set();
 
+  function readStoredLayers(rows, migrate = false) {
+    if (!Array.isArray(rows)) return [];
+    const used = new Set();
+    return rows.slice(0, limit).flatMap(row => {
+      if (!row || typeof row.id !== 'string' || used.has(row.id) || (migrate && untouchedV1(row))) return [];
+      const sticker = row.type === 'sticker' && Object.hasOwn(stickerCatalog, row.sticker);
+      if (!sticker && typeof row.text !== 'string') return [];
+      used.add(row.id);
+      const placement = { id: row.id, x: finite(row.x, 70, 0, width - 1), y: finite(row.y, 774, 0, height - 1),
+        angle: angleDegrees(finite(row.angle, 0, -180, 180)) };
+      return sticker
+        ? [{ ...placement, type: 'sticker', sticker: row.sticker, size: finite(row.size, 100, minSize, maxSticker) }]
+        : [{ ...placement, text: normalizeText(row.text),
+             font: Object.hasOwn(fonts, row.font) ? row.font : 'sans',
+             size: finite(row.size, 40, minSize, maxSize), color: isColor(row.color) ? row.color : '#352444' }];
+    });
+  }
   function restore() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
       if (!saved || ![1, 2].includes(saved.version)) return;
       needsMigration = saved.version === 1;
       if (presets.includes(saved.preset) && saved.preset !== 'custom') preset = saved.preset;
-      for (const key of supportedProject) {
-        const used = new Set();
-        if (!Array.isArray(saved.layers?.[key])) continue;
-        layers[key] = saved.layers[key].slice(0, limit).flatMap(row => {
-          if (!row || typeof row.id !== 'string' || used.has(row.id) || (needsMigration && untouchedV1(row))) return [];
-          const sticker = row.type === 'sticker' && Object.hasOwn(stickerCatalog, row.sticker);
-          if (!sticker && typeof row.text !== 'string') return [];
-          used.add(row.id);
-          const placement = { id: row.id, x: finite(row.x, 70, 0, width - 1), y: finite(row.y, 774, 0, height - 1),
-            angle: angleDegrees(finite(row.angle, 0, -180, 180)) };
-          return sticker
-            ? [{ ...placement, type: 'sticker', sticker: row.sticker, size: finite(row.size, 100, minSize, maxSticker) }]
-            : [{ ...placement, text: normalizeText(row.text),
-                 font: Object.hasOwn(fonts, row.font) ? row.font : 'sans',
-                 size: finite(row.size, 40, minSize, maxSize), color: isColor(row.color) ? row.color : '#352444' }];
+      for (const key of supportedProject) layers[key] = readStoredLayers(saved.layers?.[key], needsMigration);
+      if (Array.isArray(saved.blankHistory)) {
+        const ids = new Set();
+        blankHistory = saved.blankHistory.flatMap(item => {
+          if (!item || typeof item.id !== 'string' || ids.has(item.id) ||
+              !Number.isFinite(item.at) || Math.abs(item.at) > 8640000000000000) return [];
+          const items = readStoredLayers(item.layers);
+          if (!items.length) return [];
+          ids.add(item.id);
+          return [{ id: item.id, at: item.at, layers: items }];
         });
       }
     } catch { /* Local storage can be disabled. Editing still works for this page. */ }
   }
-  function save() {
+  function persist(active, blank, history) {
     clearTimeout(saveTimer);
     try {
-      const activePreset = preset === 'custom' ? 'legacy' : preset;
-      const { blank, chris, greenberry } = layers;
-      localStorage.setItem(storageKey, JSON.stringify({ version: 2, preset: activePreset, layers: { chris, greenberry, blank } }));
-    } catch { /* The design remains available in the active page. */ }
+      const activePreset = active === 'custom' ? 'legacy' : active;
+      const { chris, greenberry } = layers;
+      localStorage.setItem(storageKey, JSON.stringify({
+        version: 2, preset: activePreset, layers: { chris, greenberry, blank }, blankHistory: history,
+      }));
+      return true;
+    } catch { return false; }
   }
+  function save() { return persist(preset, layers.blank, blankHistory); }
   function change({ store = true } = {}) {
     if (store && preset !== 'custom') {
       clearTimeout(saveTimer);
@@ -340,6 +360,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   function applyProject(project) {
     layers[project.preset] = project.layers;
     if (preset !== project.preset) setPreset(project.preset);
+    resetUndo();
     selected = null;
     clearGesture();
     drawList();
@@ -348,16 +369,69 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     change({ store: false });
   }
 
+  function refreshUndo() {
+    undoButton.disabled = !editing || undoPreset !== preset || !undoSteps.length;
+  }
+  function resetUndo() {
+    undoSteps = [];
+    undoGroup = null;
+    undoPreset = editing ? preset : null;
+    refreshUndo();
+  }
+  function rememberChange(group = null) {
+    if (!editing || undoPreset !== preset || (group && group === undoGroup)) return;
+    undoGroup = group;
+    undoSteps.push({ rows: layers[preset].map(row => ({ ...row })), selected });
+    if (undoSteps.length > undoDepth) undoSteps.shift();
+    refreshUndo();
+  }
+  function endUndoGroup() { undoGroup = null; }
+  function undoChange() {
+    if (undoButton.disabled) return false;
+    const previous = undoSteps.pop();
+    endUndoGroup();
+    clearGesture();
+    layers[preset] = previous.rows;
+    selected = previous.rows.some(row => row.id === previous.selected) ? previous.selected : null;
+    drawList();
+    showFields();
+    refreshUndo();
+    change();
+    stage.focus({ preventScroll: true });
+    return true;
+  }
+  undoButton.onclick = undoChange;
+  document.addEventListener('keydown', event => {
+    if (!editing || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
+        event.key.toLowerCase() !== 'z' || event.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
+    if (undoChange()) event.preventDefault();
+  });
+
   function syncPresetUi() {
     for (const button of get('design-presets').children)
       button.setAttribute('aria-pressed', String(button.dataset.preset === preset));
-    for (const button of toolbar.children) button.disabled = preset === 'legacy' && button.dataset.sheet !== 'frame';
+    for (const button of sheetButtons) button.disabled = preset === 'legacy' && button.dataset.sheet !== 'frame';
     get('design-save-project').disabled = !supportedProject.includes(preset);
     get('design-save-help').textContent = preset === 'custom'
       ? 'Van je eigen PNG kun je weer een PNG bewaren. Kies Blanco, Chris 50 of Greenberry voor een bewerkbaar bestand.'
       : 'Geen foto nodig. Een bewerkbaar ontwerpbestand kun je later weer openen.';
     get('design-help').textContent = preset === 'legacy' ? 'Kies een kader om te beginnen.'
       : 'Sleep om te verplaatsen. Draai en zoom met twee vingers.';
+  }
+  function drawBlankHistory() {
+    const list = get('design-drafts');
+    get('design-blank-history').hidden = !blankHistory.length;
+    const timeLabel = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'short', timeStyle: 'short' });
+    list.replaceChildren(...blankHistory.map((draft, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.draft = draft.id;
+      const text = draft.layers.find(row => row.text?.trim())?.text.trim().split('\n')[0].slice(0, 40);
+      const name = text || (index === 0 ? 'Vorig blanco ontwerp' : 'Blanco ontwerp');
+      const detail = `${timeLabel.format(draft.at)} · ${draft.layers.length} ${draft.layers.length === 1 ? 'laag' : 'lagen'}`;
+      button.textContent = `${name} · ${detail}`;
+      return button;
+    }));
   }
   function openSheet(kind, focus = true) {
     if (!editing || (preset === 'legacy' && !['frame', 'save'].includes(kind))) return;
@@ -367,11 +441,15 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     sheet.classList.toggle('sticker-shelf', kind === 'stickers');
     get('design-title').textContent = { frame: 'Frame', stickers: 'Stickers', text: 'Tekst', layers: 'Lagen', save: 'Bewaar of open ontwerp' }[kind];
     get('sheet-frame').hidden = kind !== 'frame';
+    if (kind === 'frame') {
+      get('design-history-status').textContent = '';
+      drawBlankHistory();
+    }
     get('sheet-stickers').hidden = kind !== 'stickers';
     get('sheet-save').hidden = kind !== 'save';
     get('design-save').setAttribute('aria-expanded', String(kind === 'save'));
     get('sheet-layers').hidden = !['text', 'layers'].includes(kind);
-    for (const button of toolbar.children) button.setAttribute('aria-expanded', String(button.dataset.sheet === kind));
+    for (const button of sheetButtons) button.setAttribute('aria-expanded', String(button.dataset.sheet === kind));
     if (kind === 'stickers') drawStickers();
     if (kind === 'text' && layer()?.type === 'sticker') select(layers[preset].find(row => row.type !== 'sticker')?.id ?? null);
     if (focus) sheet.focus({ preventScroll: true });
@@ -381,7 +459,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     sheet.hidden = true;
     syncPlaceText();
     get('design-save').setAttribute('aria-expanded', 'false');
-    for (const button of toolbar.children) button.setAttribute('aria-expanded', 'false');
+    for (const button of sheetButtons) button.setAttribute('aria-expanded', 'false');
     if (restoreFocus && focusReturn && !focusReturn.disabled) focusReturn.focus({ preventScroll: true });
     else if (editing && restoreFocus) stage.focus({ preventScroll: true });
   }
@@ -391,6 +469,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     preset = next;
     syncPresetUi();
     if (!changed) return;
+    resetUndo();
     if (Object.hasOwn(stickerSets, next)) activeCategory = next;
     selected = null;
     clearGesture();
@@ -406,12 +485,14 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     setPreset('custom');
     change({ store: false });
   }
-  function update(values) {
+  function update(values, { track = true, group = null } = {}) {
     const row = layer();
-    if (!row) return;
+    if (!row || Object.entries(values).every(([key, value]) => row[key] === value)) return false;
+    if (track) rememberChange(group);
     Object.assign(row, values);
     syncValues();
     change();
+    return true;
   }
   function setMode(active) {
     if (editing === active) return;
@@ -420,6 +501,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     stage.classList.toggle('editing', active);
     if (active) {
       if (preset === 'legacy') setPreset('blank');
+      resetUndo();
       selected = null;
       drawList();
       showFields();
@@ -428,6 +510,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       closeSheet();
       clearGesture();
       outline.hidden = true;
+      resetUndo();
       save();
     }
     onMode(active);
@@ -449,7 +532,47 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     else document.body.style.removeProperty('--design-viewport');
   }
   window.visualViewport?.addEventListener('resize', updateDesignViewport);
-  get('design-open').onclick = () => setMode(true);
+  function archiveBlank(history) {
+    if (!layers.blank.length) return history;
+    const snapshot = { id: 'blank-' + freshId(), at: Date.now(), layers: layers.blank.map(row => ({ ...row })) };
+    return [snapshot, ...history];
+  }
+  function switchBlank(next, history, requireStorage) {
+    // Write first: a storage error must not clear current work or remove a recoverable draft.
+    if (requireStorage && !persist('blank', next, history)) return false;
+    layers.blank = next;
+    blankHistory = history;
+    setPreset('blank');
+    resetUndo();
+    selected = null;
+    clearGesture();
+    drawList();
+    showFields();
+    change({ store: !requireStorage });
+    return true;
+  }
+  const historyWarning = 'Je vorige ontwerp kon niet worden bewaard. Er is niets gewijzigd.';
+  function makeNewFrame() {
+    if (!switchBlank([], archiveBlank(blankHistory), layers.blank.length > 0)) {
+      onWarning(historyWarning);
+      return;
+    }
+    setMode(true);
+  }
+  get('design-open').onclick = () => { if (preset === 'legacy') makeNewFrame(); else setMode(true); };
+  get('design-new').onclick = makeNewFrame;
+  get('design-drafts').onclick = event => {
+    const button = event.target.closest('button[data-draft]');
+    const draft = blankHistory.find(item => item.id === button?.dataset.draft);
+    if (!draft) return;
+    const remaining = blankHistory.filter(item => item !== draft);
+    if (!switchBlank(draft.layers, archiveBlank(remaining), true)) {
+      get('design-history-status').textContent = historyWarning;
+      return;
+    }
+    closeSheet();
+    stage.focus({ preventScroll: true });
+  };
   get('design-done').onclick = () => setMode(false);
   get('design-save').onclick = () => {
     focusReturn = get('design-save');
@@ -501,6 +624,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     if (!Object.hasOwn(stickerCatalog, sticker) || layers[preset].length >= limit) return;
     const row = { id: 'sticker-' + freshId(), type: 'sticker', sticker, size: 126, x: 400,
       y: preset === 'chris' ? 127 : 100, angle: 0 };
+    rememberChange();
     layers[preset].push(row);
     selected = row.id;
     drawList();
@@ -517,6 +641,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     const row = { id: 'text-' + freshId(),
       text: 'Jouw tekst', font: 'sans', size: 40, color: preset === 'greenberry' ? '#50366f' : '#2b2140',
       x: x + Math.floor(count / anchors.length) * 13, y, angle: 0 };
+    rememberChange();
     layers[preset].push(row);
     selected = row.id;
     drawList();
@@ -528,6 +653,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   get('design-remove').onclick = () => {
     const index = layers[preset].findIndex(row => row.id === selected);
     if (index < 0) return;
+    rememberChange();
     layers[preset].splice(index, 1);
     selected = layers[preset][Math.min(index, layers[preset].length - 1)]?.id ?? null;
     drawList();
@@ -536,6 +662,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     const item = [...list.children].find(child => child.dataset.id === selected);
     (item ?? get('design-add')).focus({ preventScroll: true });
   };
+  textInput.onblur = endUndoGroup;
   textInput.oninput = () => {
     const row = layer();
     if (!row) return;
@@ -545,8 +672,8 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     const heightBelowAnchor = ((lineCount - 1) * 1.17 + .28) * row.size;
     const maxY = Math.max(12, height - 19 - heightBelowAnchor);
     if (lineCount > previousLineCount && row.y > maxY && Math.abs(row.angle) < 1)
-      update({ text, y: maxY });
-    else update({ text });
+      update({ text, y: maxY }, { group: 'text:' + row.id });
+    else update({ text }, { group: 'text:' + row.id });
     updateListLabel(row);
     syncPlaceText();
   };
@@ -555,7 +682,10 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     update({ font: fontInput.value });
     updateFont();
   };
-  colorInput.oninput = () => { if (isColor(colorInput.value)) update({ color: colorInput.value }); };
+  colorInput.oninput = () => {
+    if (isColor(colorInput.value)) update({ color: colorInput.value }, { group: 'color:' + selected });
+  };
+  colorInput.onchange = colorInput.onblur = endUndoGroup;
   sizeInput.onchange = () => {
     const value = Number(sizeInput.value);
     if (sizeInput.value !== '' && Number.isFinite(value)) update({ size: normalizeSize(value) });
@@ -565,7 +695,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   get('design-larger').onclick = () => nudgeSize(5);
 
   const pointers = new Map();
-  let gesture = null, gestureMoved = false, canDrag = false;
+  let gesture = null, gestureMoved = false, canDrag = false, gestureRecorded = false;
   // Safari also generates non-standard gesture events; restrict the fallback to the canvas.
   for (const name of ['gesturestart', 'gesturechange']) stage.addEventListener(name, event => {
     if (editing && event.cancelable) event.preventDefault();
@@ -608,6 +738,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     const p = point(event);
     if (!pointers.size) {
       gestureMoved = false;
+      gestureRecorded = false;
       // Prefer the selected text when boxes overlap; otherwise use the visually top layer.
       const current = layer();
       const hit = current && contains(current, p) ? current : [...layers[preset]].reverse().find(row => contains(row, p));
@@ -633,8 +764,8 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     const ratio = size / row.size;
     const radians = start.distance ? now.angle - start.angle : 0;
     const offset = rotate((row.x - start.x) * ratio, (row.y - start.y) * ratio, radians);
-    update({ x: constrained(now.x + offset.x, 0, width - 1), y: constrained(now.y + offset.y, 0, height - 1),
-      size, angle: angleDegrees(row.angle + radians * 180 / Math.PI) });
+    if (update({ x: constrained(now.x + offset.x, 0, width - 1), y: constrained(now.y + offset.y, 0, height - 1),
+      size, angle: angleDegrees(row.angle + radians * 180 / Math.PI) }, { track: !gestureRecorded })) gestureRecorded = true;
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(event, e => {
     if (pointers.delete(e.pointerId)) rebaseGesture();
