@@ -38,6 +38,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     silver: { prefix: 'zilver/', entries: {
       sterrenregen: 'Sterrenregen', lichtgordijn: 'Lichtgordijn', vonkenster: 'Vonkenster', parelslinger: 'Parelslinger',
     } },
+    gold: { prefix: 'goud/', entries: { "gouden-confettirand": "Gouden confettirand", "gouden-confettihoek": "Gouden confettihoek", "champagne-confettistipjes": "Champagne confettistipjes", "gouden-krullint": "Gouden krullint", "gouden-discoglinsters": "Gouden discoglinsters", "zwartgouden-lint": "Zwartgouden lint" } },
   };
   const stickerCatalog = Object.fromEntries(Object.values(stickerSets).flatMap(({ prefix, entries }) =>
     Object.entries(entries).map(([id, label]) => [id, { label, src: `assets/${prefix}${id}.png` }])));

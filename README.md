@@ -15,7 +15,7 @@ Als live cameratoegang niet lukt, blijft de camera-app beschikbaar. Daarin zie j
 ## Maak eigen frame
 
 - Kies onder **Frame** het lege **Chris 50**- of **Greenberry**-kader. Beide gebruiken een royaal vierkant fotovak met een duidelijke rand. Er staan standaard geen teksten of stickers op.
-- Open **Stickers** voor alle vier collecties: Chris 50, Greenberry, Doodles en Zilver & wit. In een lange lijst scroll je alleen door de stickers; de preview en categorieën blijven op hun plek. In **Tekst** kies je lettertype, kleur en grootte. Onder **Lagen** selecteer of verwijder je geplaatste onderdelen. De compacte gereedschapslade laat de preview in beeld.
+- Open **Stickers** voor Chris 50, Greenberry, Doodles, Zilver & wit en Goud & zwart. Veeg zo nodig zijwaarts door de categorieën. In een lange lijst scroll je alleen door de stickers; de preview en categorieën blijven op hun plek. In **Tekst** kies je lettertype, kleur en grootte. Onder **Lagen** selecteer of verwijder je geplaatste onderdelen. De compacte gereedschapslade laat de preview in beeld.
 - Sleep een laag in het fotokader. Knijp en draai met twee vingers om tegelijk te schalen en te roteren. Als het kader toetsenbordfocus heeft: pijltjes verplaatsen, **+** en **−** schalen, **Q** en **E** draaien de geselecteerde laag.
 - Tik op **Klaar** om een foto te maken. Dezelfde beeldlagen zijn zichtbaar in de preview en worden meegenomen in de JPG.
 - Eigen wijzigingen blijven op dit apparaat staan; foto's en geïmporteerde PNG's worden niet bewaard bij opnieuw laden. Via **Ander feestframe gebruiken** kun je een eigen overlay openen of het originele Chris 50-frame herstellen.

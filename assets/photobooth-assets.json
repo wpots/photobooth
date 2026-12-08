@@ -276,5 +276,37 @@
       "label": "Parelslinger",
       "src": "zilver/parelslinger.png"
     }
+  ],
+  "goldStickers": [
+    {
+      "id": "gouden-confettirand",
+      "label": "Gouden confettirand",
+      "src": "goud/gouden-confettirand.png"
+    },
+    {
+      "id": "gouden-confettihoek",
+      "label": "Gouden confettihoek",
+      "src": "goud/gouden-confettihoek.png"
+    },
+    {
+      "id": "champagne-confettistipjes",
+      "label": "Champagne confettistipjes",
+      "src": "goud/champagne-confettistipjes.png"
+    },
+    {
+      "id": "gouden-krullint",
+      "label": "Gouden krullint",
+      "src": "goud/gouden-krullint.png"
+    },
+    {
+      "id": "gouden-discoglinsters",
+      "label": "Gouden discoglinsters",
+      "src": "goud/gouden-discoglinsters.png"
+    },
+    {
+      "id": "zwartgouden-lint",
+      "label": "Zwartgouden lint",
+      "src": "goud/zwartgouden-lint.png"
+    }
   ]
 }

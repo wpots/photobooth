@@ -109,3 +109,7 @@
 #design-sticker-more.has-more { visibility: visible }
 
 .sticker-heading { grid-column: 1 / -1; margin: 3px 1px 0; color: #e2d3b5; font-size: 11px; font-weight: 650 }
+
+#design-categories { scrollbar-width: thin; scrollbar-color: #796941 transparent; scroll-padding-inline: 5px }
+#design-categories::-webkit-scrollbar { display: block; height: 3px }
+#design-categories::-webkit-scrollbar-thumb { background: #796941; border-radius: 999px }
