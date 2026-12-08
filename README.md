@@ -23,6 +23,6 @@ Als live cameratoegang niet lukt, blijft de camera-app beschikbaar. Daarin zie j
 ## Assets en uitrol
 
 - De originele Chris 50-overlay blijft `frame.png` met `frame.svg` als terugval. De losse themaframes en stickers staan onder `assets/`, inclusief een manifest met de uitsparingen en stickerpaden.
-- Bungee Shade, Shrikhand, Limelight, Playball, Source Serif 4, Inter, Ultra, Kaushan Script en Monoton zijn lokale WOFF2-lettertypen van Google Fonts. Hun oorspronkelijke licenties staan in `assets/fonts/`: Apache 2.0 voor Ultra, SIL Open Font License 1.1 voor de overige lettertypen. Bij het openen van de app zijn geen externe lettertypeverzoeken nodig.
+- Bungee Shade, Shrikhand, Limelight, Playball, Source Serif 4, Inter, Ultra, Kaushan Script, Monoton, Bodoni Moda en Cormorant Garamond zijn lokale WOFF2-lettertypen van Google Fonts. Hun oorspronkelijke licenties staan in `assets/fonts/`: Apache 2.0 voor Ultra, SIL Open Font License 1.1 voor de overige lettertypen. Bij het openen van de app zijn geen externe lettertypeverzoeken nodig.
 - Een statische website zonder buildstap. Importeer de repository in Vercel als **Other** (output directory `.`). HTTPS is nodig voor live cameratoegang.
 - Cameragedrag en de fysieke uitsnede van HeyPhoto moeten nog op een echte iPhone en printer worden gecontroleerd.

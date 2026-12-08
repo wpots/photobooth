@@ -7,6 +7,8 @@
 @font-face { font-family: Ultra; src: url("assets/fonts/ultra.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: "Kaushan Script"; src: url("assets/fonts/kaushanscript.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: Monoton; src: url("assets/fonts/monoton.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Bodoni Moda"; src: url("assets/fonts/bodonimoda.woff2") format("woff2"); font-weight: 600; font-display: swap }
+@font-face { font-family: "Cormorant Garamond"; src: url("assets/fonts/cormorantgaramond.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap }
 .stage.editing { touch-action: none; user-select: none; cursor: grab }
 .stage.editing:active { cursor: grabbing }
 #design-selection { position: absolute; transform-origin: 0 0; outline: 1.5px dashed #6337f2; box-shadow: 0 0 0 1px #fff; pointer-events: none; border-radius: 2px }
