@@ -19,7 +19,7 @@ De losse decoraties voor een toekomstige frame-editor horen in de repository-hoo
 2. Je ziet het gekozen feestframe meteen over het live beeld. Zet iedereen binnen het fotovlak en tik op **Maak foto**. De opgeslagen foto gebruikt dezelfde gecentreerde uitsnede (638 × 969 pixels).
 3. Deel of download het resultaat, en print vervolgens via HeyPhoto.
 
-Je kunt ook een bestaande foto kiezen. Als live cameratoegang niet lukt, blijft de camera-app beschikbaar, maar daarin zie je het kader pas na de opname. Foto’s blijven in je browser; er is geen upload of account nodig. De app vraagt geen microfoontoegang.
+Je kunt ook een bestaande foto kiezen. Sleep die in het kader en zoom met twee vingers of de schuif (100–300%). Met de pijltjestoetsen kun je de foto ook verplaatsen; **Terug naar midden** herstelt de oorspronkelijke uitsnede. De JPG gebruikt de gekozen plaatsing. Als live cameratoegang niet lukt, blijft de camera-app beschikbaar, maar daarin zie je het kader pas na de opname. Foto’s blijven in je browser; er is geen upload of account nodig. De app vraagt geen microfoontoegang.
 
 ## Deployment
 
