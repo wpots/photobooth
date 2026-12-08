@@ -30,7 +30,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       'chris50-feestbord': 'Chris 50-feestbord', 'feest-tekstballon': 'Feest-tekstballon',
     } },
     greenberry: { prefix: 'greenberry/stickers/', entries: {
-      'greenberry-beeldmerk': 'Greenberry-logo', koraalster: 'Koraalster', olijftak: 'Olijftak',
+      'greenberry-beeldmerk': 'Greenberry-logo', koraalster: 'Koraalster', olijftak: 'Olijftak', eucalyptus: 'Eucalyptus', rozemarijn: 'Rozemarijn',
       parelmoerhart: 'Parelmoerhart', spiegelbes: 'Spiegelbes', zilverlint: 'Zilverlint', zilverster: 'Zilverster',
       'disco-glinsters': 'Disco-glinsters',
     } },
@@ -38,9 +38,11 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     silver: { prefix: 'zilver/', entries: {
       sterrenregen: 'Sterrenregen', lichtgordijn: 'Lichtgordijn', vonkenster: 'Vonkenster', parelslinger: 'Parelslinger',
     } },
-    gold: { prefix: 'goud/', entries: { "gouden-confettirand": "Gouden confettirand", "gouden-confettihoek": "Gouden confettihoek", "champagne-confettistipjes": "Champagne confettistipjes", "gouden-krullint": "Gouden krullint", "gouden-discoglinsters": "Gouden discoglinsters", "zwartgouden-lint": "Zwartgouden lint" } },
+    gold: { prefix: 'champagne-goud/', entries: { "champagnestrik": "Champagnestrik", "discohart": "Discohart", "gouden-lichtflitsen": "Gouden lichtflitsen", "foliesnippers": "Foliesnippers" } },
   };
-  const stickerCatalog = Object.fromEntries(Object.values(stickerSets).flatMap(({ prefix, entries }) =>
+  // Keep archived choices renderable and importable without offering them in the picker.
+  const legacyGold = { prefix: 'goud/', entries: { "gouden-confettirand": "Gouden confettirand", "gouden-confettihoek": "Gouden confettihoek", "champagne-confettistipjes": "Champagne confettistipjes", "gouden-krullint": "Gouden krullint", "gouden-discoglinsters": "Gouden discoglinsters", "zwartgouden-lint": "Zwartgouden lint" } };
+  const stickerCatalog = Object.fromEntries([...Object.values(stickerSets), legacyGold].flatMap(({ prefix, entries }) =>
     Object.entries(entries).map(([id, label]) => [id, { label, src: `assets/${prefix}${id}.png` }])));
   const images = new Map(), pending = new Set();
   const storageKey = 'photobooth-design-v1';

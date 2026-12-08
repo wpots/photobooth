@@ -75,6 +75,16 @@
           "src": "greenberry/stickers/olijftak.png"
         },
         {
+          "id": "eucalyptus",
+          "label": "Eucalyptus",
+          "src": "greenberry/stickers/eucalyptus.png"
+        },
+        {
+          "id": "rozemarijn",
+          "label": "Rozemarijn",
+          "src": "greenberry/stickers/rozemarijn.png"
+        },
+        {
           "id": "parelmoerhart",
           "label": "Parelmoerhart",
           "src": "greenberry/stickers/parelmoerhart.png"
@@ -278,6 +288,28 @@
     }
   ],
   "goldStickers": [
+    {
+      "id": "champagnestrik",
+      "label": "Champagnestrik",
+      "src": "champagne-goud/champagnestrik.png"
+    },
+    {
+      "id": "discohart",
+      "label": "Discohart",
+      "src": "champagne-goud/discohart.png"
+    },
+    {
+      "id": "gouden-lichtflitsen",
+      "label": "Gouden lichtflitsen",
+      "src": "champagne-goud/gouden-lichtflitsen.png"
+    },
+    {
+      "id": "foliesnippers",
+      "label": "Foliesnippers",
+      "src": "champagne-goud/foliesnippers.png"
+    }
+  ],
+  "legacyGoldStickers": [
     {
       "id": "gouden-confettirand",
       "label": "Gouden confettirand",
