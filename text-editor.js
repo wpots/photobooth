@@ -44,8 +44,11 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     Object.entries(entries).map(([id, label]) => [id, { label, src: `assets/${prefix}${id}.png` }])));
   const images = new Map(), pending = new Set();
   const storageKey = 'photobooth-design-v1';
-  const limit = 16;
+  const limit = 32;
   const minSize = 12, maxSize = 220, maxSticker = 538;
+  const maxText = 240, maxLines = 8, supportedProject = ['chris', 'greenberry'];
+  const normalizeText = value => value.replace(/\r\n?/g, '\n').slice(0, maxText).split('\n').slice(0, maxLines).join('\n');
+  const boundedNumber = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
   const get = id => document.getElementById(id);
   const textInput = get('design-text'), fontInput = get('design-font');
   const sizeInput = get('design-size'), colorInput = get('design-color');
@@ -89,7 +92,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
             angle: angleDegrees(finite(row.angle, 0, -180, 180)) };
           return sticker
             ? [{ ...placement, type: 'sticker', sticker: row.sticker, size: finite(row.size, 100, minSize, maxSticker) }]
-            : [{ ...placement, text: row.text.replace(/[\r\n]/g, ' ').slice(0, 120),
+            : [{ ...placement, text: normalizeText(row.text),
                  font: Object.hasOwn(fonts, row.font) ? row.font : 'sans',
                  size: finite(row.size, 40, minSize, maxSize), color: isColor(row.color) ? row.color : '#352444' }];
         });
@@ -138,12 +141,18 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   }
   function measure(ctx, row) {
     ctx.font = cssFont(row);
-    const m = ctx.measureText(row.text || 'Aa');
-    const left = -m.actualBoundingBoxLeft || 0;
-    const right = Math.max(left + 8, m.actualBoundingBoxRight || m.width);
-    const ascent = m.actualBoundingBoxAscent || row.size * .72;
-    const descent = Math.max(0, m.actualBoundingBoxDescent || 0);
-    return { left, right, top: -ascent, bottom: descent };
+    const lines = row.text.split('\n'), lineStep = row.size * 1.17;
+    const fallback = ctx.measureText('Aa');
+    let left = 0, right = 8, top = -(fallback.actualBoundingBoxAscent || row.size * .72), bottom = 0;
+    for (const [index, line] of lines.entries()) {
+      if (!line) { bottom = Math.max(bottom, index * lineStep); continue; }
+      const m = ctx.measureText(line);
+      left = Math.min(left, -m.actualBoundingBoxLeft || 0);
+      right = Math.max(right, m.actualBoundingBoxRight || m.width);
+      top = Math.min(top, index * lineStep - (m.actualBoundingBoxAscent || row.size * .72));
+      bottom = Math.max(bottom, index * lineStep + (m.actualBoundingBoxDescent || 0));
+    }
+    return { left, right, top, bottom, lines, lineStep };
   }
   function paint(ctx) {
     metrics = new Map();
@@ -161,7 +170,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       if (image) ctx.drawImage(image, bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
       else {
         ctx.fillStyle = row.color;
-        ctx.fillText(row.text, 0, 0);
+        bounds.lines.forEach((line, index) => ctx.fillText(line, 0, index * bounds.lineStep));
       }
       ctx.restore();
     }
@@ -181,13 +190,15 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     });
   }
   function rowLabel(row) {
-    return row.type === 'sticker' ? stickerCatalog[row.sticker].label : row.text.trim() || 'Lege tekst';
+    return row.type === 'sticker' ? stickerCatalog[row.sticker].label : row.text.trim().split('\n')[0] || 'Lege tekst';
   }
   const stickerScroll = get('design-sticker-scroll');
   const stickerMore = get('design-sticker-more');
   function updateStickerScroll() {
     const more = stickerScroll.scrollTop + stickerScroll.clientHeight + 2 < stickerScroll.scrollHeight;
-    stickerMore.classList.toggle('has-more', stickerScroll.clientHeight > 0 && more);
+    const capped = layers[preset].length >= limit;
+    stickerMore.textContent = capped ? '32 lagen bereikt; verwijder er één.' : 'Meer stickers ↓';
+    stickerMore.classList.toggle('has-more', capped || (stickerScroll.clientHeight > 0 && more));
   }
   stickerScroll.addEventListener('scroll', updateStickerScroll, { passive: true });
   window.addEventListener('resize', updateStickerScroll);
@@ -231,6 +242,8 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       return button;
     }));
     get('design-add').disabled = layers[preset].length >= limit;
+    get('design-limit').hidden = layers[preset].length < limit;
+    updateStickerScroll();
     get('design-empty').hidden = Boolean(layers[preset].length);
     for (const option of get('design-sticker-options').querySelectorAll('button[data-sticker]')) option.disabled = layers[preset].length >= limit;
   }
@@ -274,21 +287,77 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.id === id));
     showFields();
   }
+  function exportProject() {
+    return supportedProject.includes(preset)
+      ? { format: 'photobooth-design', version: 1, preset, layers: layers[preset].map(row => ({ ...row })) } : null;
+  }
+
+  function validateProject(source) {
+    if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('Ongeldig ontwerp');
+    let theme = source.preset, rows;
+    if (source.format === 'photobooth-design' && source.version === 1) rows = source.layers;
+    else if (source.format === undefined && [1, 2].includes(source.version) && source.layers && !Array.isArray(source.layers)) {
+      // The old preview saved this shape in localStorage. Restore only its selected built-in theme.
+      if (!supportedProject.includes(theme)) {
+        const available = supportedProject.filter(key => Array.isArray(source.layers[key]) && source.layers[key].length);
+        if (available.length !== 1) throw Error('Kies een opgeslagen thema');
+        [theme] = available;
+      }
+      rows = source.layers[theme];
+      if (source.version === 1 && Array.isArray(rows))
+        rows = rows.filter(row => !row || !untouchedV1(row));
+    }
+    if (!supportedProject.includes(theme) || !Array.isArray(rows) || rows.length > limit) throw Error('Ongeldig ontwerp');
+    const seen = new Set();
+    const clean = rows.map(row => {
+      if (!row || typeof row !== 'object' || Array.isArray(row) || typeof row.id !== 'string' ||
+          !/^[a-z0-9_-]{1,100}$/i.test(row.id) || seen.has(row.id) || !boundedNumber(row.x, 0, width - 1) ||
+          !boundedNumber(row.y, 0, height - 1) || !boundedNumber(row.angle, -180, 180)) throw Error('Ongeldige laag');
+      seen.add(row.id);
+      const base = { id: row.id, x: row.x, y: row.y, angle: angleDegrees(row.angle), size: row.size };
+      if (row.type === 'sticker' && Object.hasOwn(stickerCatalog, row.sticker) && boundedNumber(row.size, minSize, maxSticker))
+        return { ...base, type: 'sticker', sticker: row.sticker };
+      if ((row.type === undefined || row.type === 'text') && typeof row.text === 'string' &&
+          row.text === normalizeText(row.text) && Object.hasOwn(fonts, row.font) &&
+          isColor(row.color) && boundedNumber(row.size, minSize, maxSize))
+        return { ...base, text: row.text, font: row.font, color: row.color };
+      throw Error('Ongeldige laag');
+    });
+    return { preset: theme, layers: clean };
+  }
+
+  function applyProject(project) {
+    layers[project.preset] = project.layers;
+    if (preset !== project.preset) setPreset(project.preset);
+    selected = null;
+    clearGesture();
+    drawList();
+    showFields();
+    save();
+    change({ store: false });
+  }
+
   function syncPresetUi() {
     for (const button of get('design-presets').children)
       button.setAttribute('aria-pressed', String(button.dataset.preset === preset));
     for (const button of toolbar.children) button.disabled = preset === 'legacy' && button.dataset.sheet !== 'frame';
+    get('design-save-project').disabled = !supportedProject.includes(preset);
+    get('design-save-help').textContent = preset === 'custom'
+      ? 'Van je eigen PNG kun je weer een PNG bewaren. Bewerkbare bestanden werken voor Chris 50 en Greenberry.'
+      : 'Geen foto nodig. Het ontwerpbestand voor Chris 50 of Greenberry kun je later weer bewerken.';
     get('design-help').textContent = preset === 'legacy' ? 'Kies een kader om te beginnen.'
       : 'Sleep om te verplaatsen. Draai en zoom met twee vingers.';
   }
   function openSheet(kind, focus = true) {
-    if (!editing || (preset === 'legacy' && kind !== 'frame')) return;
+    if (!editing || (preset === 'legacy' && !['frame', 'save'].includes(kind))) return;
     activeSheet = kind;
     sheet.hidden = false;
     sheet.classList.toggle('sticker-shelf', kind === 'stickers');
-    get('design-title').textContent = { frame: 'Frame', stickers: 'Stickers', text: 'Tekst', layers: 'Lagen' }[kind];
+    get('design-title').textContent = { frame: 'Frame', stickers: 'Stickers', text: 'Tekst', layers: 'Lagen', save: 'Bewaar of open ontwerp' }[kind];
     get('sheet-frame').hidden = kind !== 'frame';
     get('sheet-stickers').hidden = kind !== 'stickers';
+    get('sheet-save').hidden = kind !== 'save';
+    get('design-save').setAttribute('aria-expanded', String(kind === 'save'));
     get('sheet-layers').hidden = !['text', 'layers'].includes(kind);
     for (const button of toolbar.children) button.setAttribute('aria-expanded', String(button.dataset.sheet === kind));
     if (kind === 'stickers') drawStickers();
@@ -298,6 +367,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   function closeSheet(restoreFocus = false) {
     activeSheet = null;
     sheet.hidden = true;
+    get('design-save').setAttribute('aria-expanded', 'false');
     for (const button of toolbar.children) button.setAttribute('aria-expanded', 'false');
     if (restoreFocus && focusReturn && !focusReturn.disabled) focusReturn.focus({ preventScroll: true });
     else if (editing && restoreFocus) stage.focus({ preventScroll: true });
@@ -368,6 +438,14 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   window.visualViewport?.addEventListener('resize', updateDesignViewport);
   get('design-open').onclick = () => setMode(true);
   get('design-done').onclick = () => setMode(false);
+  get('design-save').onclick = () => {
+    focusReturn = get('design-save');
+    if (activeSheet === 'save') closeSheet(true);
+    else {
+      get('design-file-status').textContent = '';
+      openSheet('save');
+    }
+  };
   get('design-close').onclick = () => closeSheet(true);
   toolbar.onclick = event => {
     const button = event.target.closest('button[data-sheet]');
@@ -412,9 +490,12 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   };
   get('design-add').onclick = () => {
     if (preset === 'legacy' || layers[preset].length >= limit) return;
+    const count = layers[preset].filter(item => item.type !== 'sticker').length;
+    const anchors = [[55, 825], [115, 880], [55, 112], [130, 165], [80, 928], [150, 770]];
+    const [x, y] = anchors[count % anchors.length];
     const row = { id: 'text-' + freshId(),
       text: 'Jouw tekst', font: 'sans', size: 40, color: preset === 'greenberry' ? '#50366f' : '#2b2140',
-      x: 66, y: Math.min(921, 882 + layers[preset].length * 11), angle: 0 };
+      x: x + Math.floor(count / anchors.length) * 13, y, angle: 0 };
     layers[preset].push(row);
     selected = row.id;
     drawList();
@@ -437,7 +518,14 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   textInput.oninput = () => {
     const row = layer();
     if (!row) return;
-    update({ text: textInput.value });
+    const text = normalizeText(textInput.value);
+    if (textInput.value !== text) textInput.value = text;
+    const previousLineCount = row.text.split('\n').length, lineCount = text.split('\n').length;
+    const heightBelowAnchor = ((lineCount - 1) * 1.17 + .28) * row.size;
+    const maxY = Math.max(12, height - 19 - heightBelowAnchor);
+    if (lineCount > previousLineCount && row.y > maxY && Math.abs(row.angle) < 1)
+      update({ text, y: maxY });
+    else update({ text });
     updateListLabel(row);
   };
   fontInput.onchange = () => {
@@ -556,7 +644,8 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     else loadedFonts.add(key);
   }
 
-  return { paint, setPreset, setCustom, get preset() { return preset; }, get editing() { return editing; },
+  return { paint, setPreset, setCustom, exportProject, validateProject, applyProject,
+    hasDesign: theme => Boolean(layers[theme]?.length), get preset() { return preset; }, get editing() { return editing; },
     get ready() {
       return layers[preset].every(row => row.type === 'sticker'
         ? images.has(stickerCatalog[row.sticker].src) && !pending.has(stickerCatalog[row.sticker].src)

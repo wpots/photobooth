@@ -57,7 +57,10 @@
   </header>
   <header id="design-topbar" hidden>
     <h2>Maak eigen frame</h2>
-    <button id="design-done" type="button">Klaar</button>
+    <div class="design-top-actions">
+      <button id="design-save" type="button" aria-controls="design-sheet" aria-expanded="false">Bewaar</button>
+      <button id="design-done" type="button">Klaar</button>
+    </div>
   </header>
   <div id="stage-wrap">
   <div id="stage" class="stage" role="group" aria-label="Fotokader">
@@ -109,17 +112,27 @@
           </div>
           <p id="design-sticker-more" aria-hidden="true">Meer stickers ↓</p>
         </div>
+        <div id="sheet-save" class="design-save-sheet" hidden>
+          <button id="design-save-png" type="button">Bewaar transparante PNG</button>
+          <button id="design-save-project" type="button">Bewaar bewerkbaar ontwerp</button>
+          <button id="design-choose-project" type="button">Open bewaard ontwerp</button>
+          <input id="design-project-file" type="file" accept=".json,application/json" hidden>
+          <p id="design-save-help" class="sheet-hint">Geen foto nodig. Het ontwerpbestand kun je later weer bewerken.</p>
+          <p id="design-file-status" class="sheet-hint" role="status"></p>
+        </div>
         <div id="sheet-layers" hidden>
           <div class="layer-actions">
             <div id="design-layers" class="design-layers" role="group" aria-label="Lagen"></div>
-            <button id="design-add" type="button" class="add">+ Tekst</button>
+            <button id="design-add" type="button" class="add">+ Tekst toevoegen</button>
           </div>
           <p id="design-empty" class="sheet-hint">Nog geen lagen. Voeg tekst of een sticker toe.</p>
+          <p id="design-limit" class="sheet-hint" hidden>32 lagen bereikt; verwijder er één.</p>
           <div id="design-fields" hidden>
             <div id="design-type-fields">
               <div>
                 <label for="design-text">Tekst</label>
-                <input id="design-text" type="text" maxlength="120">
+                <textarea id="design-text" rows="2" maxlength="240" aria-describedby="design-text-help"></textarea>
+                <span id="design-text-help" class="design-text-help">Enter voor een nieuwe regel.</span>
               </div>
               <div>
                 <label for="design-font">Lettertype</label>
@@ -268,6 +281,7 @@ function show() {
   setCropVisible(composed && Boolean(crop) && !editor.editing);
   if (ready) clearTimeout(cameraTimer);
   $('take').disabled = !ready || !frameReady || !editor.ready;
+  $('design-save-png').disabled = !frameReady || !editor.ready;
   $('flip').disabled = !ready;
   $('share').disabled = $('save').disabled = !composed || !jpeg;
 }
@@ -524,6 +538,64 @@ $('custom').onchange = event => {
 };
 $('reset').onclick = () => { frameVersion++; editor.setPreset('legacy'); renderFrame(); };
 void loadFrames();
+
+const designStatus = message => { $('design-file-status').textContent = message; };
+const frameStem = () => ({ legacy: 'chris50', chris: 'chris50', greenberry: 'greenberry', custom: 'eigen' })[editor.preset];
+
+async function offerDesignFile(file, message) {
+  // Mobile Safari can offer a Files destination in its native share sheet.
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      designStatus(message);
+      return;
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+  }
+  const url = URL.createObjectURL(file), link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  designStatus(message);
+}
+
+$('design-save-png').onclick = () => {
+  renderFrame();
+  if (!frameReady || !editor.ready) return;
+  // Synchronous encoding retains the tap's activation for sharing on iOS.
+  const data = atob(frameArt.toDataURL('image/png').split(',')[1]);
+  const bytes = Uint8Array.from(data, char => char.charCodeAt(0));
+  const filename = `photobooth-${frameStem()}-frame.png`;
+  void offerDesignFile(new File([bytes], filename, { type: 'image/png' }), 'Transparante PNG aangeboden, zonder foto.');
+};
+$('design-save-project').onclick = () => {
+  const project = editor.exportProject();
+  if (!project) return;
+  const filename = `photobooth-${frameStem()}.photobooth.json`;
+  const file = new File([JSON.stringify(project, null, 2) + '\n'], filename, { type: 'application/json' });
+  void offerDesignFile(file, 'Bewerkbaar ontwerpbestand aangeboden, zonder foto.');
+};
+$('design-choose-project').onclick = () => $('design-project-file').click();
+$('design-project-file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 64 * 1024) throw Error('Bestand te groot');
+    const project = editor.validateProject(JSON.parse(await file.text()));
+    const theme = project.preset === 'chris' ? 'Chris 50' : 'Greenberry';
+    if (editor.hasDesign(project.preset) && !window.confirm(`Dit vervangt alleen je ${theme}-ontwerp. Je andere ontwerp blijft staan. Doorgaan?`)) {
+      designStatus('Je ontwerp is niet gewijzigd.');
+      return;
+    }
+    editor.applyProject(project);
+    designStatus(`Ontwerp voor ${theme} geopend.`);
+  } catch {
+    designStatus('Dit ontwerpbestand kan niet worden geopend. Je huidige ontwerp is niet gewijzigd.');
+  }
+};
 
 const name = () => ({ legacy: 'Chris50', chris: 'Chris50', greenberry: 'Greenberry', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
 function download() {
