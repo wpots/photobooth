@@ -6,14 +6,14 @@ Mobiele photobooth voor **Chris 50 — Dat was me toch een feestje!**
 
 De standaard overlay is `frame.png` (**638 × 969 pixels**, transparant fotovlak), gebaseerd op het definitieve feestframe van de gebruiker. De app probeert dit bestand eerst te laden en valt alleen terug op het oude `frame.svg` zolang de nieuwe PNG ontbreekt.
 
-De losse decoraties voor een toekomstige frame-editor horen in `assets/`:
+De losse decoraties voor een toekomstige frame-editor horen in de repository-hoofdmap:
 
 - `vlaggetjes.png`
 - `sterretjes.png`
 - `bierpul.png`
 - `discobal.png`
 
-**Belangrijk:** de nieuwe binaire PNG-bestanden worden samen met het complete repo-klare bestandspakket aangeleverd. De GitHub-connector kan deze bijlagen niet rechtstreeks uploaden; daarom bevat deze PR alleen de codewijziging. De app blijft terugvallen op `frame.svg` totdat `frame.png` aanwezig is.
+**Status:** de vijf benodigde PNG-bestanden zijn op `main` geüpload. Deze PR schakelt de standaard-overlay naar `frame.png`; `frame.svg` blijft alleen als fallback bestaan.
 
 ## Gebruik
 
