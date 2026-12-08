@@ -1,8 +1,397 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101010"><title>Chris 50 Photobooth</title><style>*{box-sizing:border-box}body{margin:0;background:#101010;color:#f8e6ba;font:16px system-ui;text-align:center}main{max-width:440px;margin:auto;padding:20px}h1{font-size:30px;margin:0}p{margin:6px 0 16px}.stage{position:relative;aspect-ratio:54/82;max-height:58dvh;margin:0 auto 16px;background:#242424;border-radius:12px;overflow:hidden}.stage canvas,.stage img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}.stage span{position:absolute;inset:0;display:grid;place-items:center;color:#ddd}button,label.btn{display:block;width:100%;padding:15px;margin:8px 0;border:0;border-radius:12px;background:#e8c46d;color:#151515;font:600 16px system-ui;cursor:pointer}button.secondary,label.secondary{background:#292929;color:#f8e6ba}button:disabled{opacity:.4}input{display:none}details{margin-top:20px}small{color:#bbb} [hidden]{display:none!important}</style></head><body><main><h1>CHRIS 50</h1><p>Dat verdient een feestje!</p><div class="stage"><span id="hint">Maak je eerste feestfoto</span><img id="overlay" src="frame.png" alt="Feestframe"><canvas id="out" width="638" height="969" hidden></canvas></div><label class="btn" for="camera">📸 Maak een foto</label><input id="camera" type="file" accept="image/*" capture="environment"><button id="share" disabled>Deel / bewaar foto</button><button id="save" class="secondary" disabled>Download foto</button><label class="btn secondary" for="gallery">Kies bestaande foto</label><input id="gallery" type="file" accept="image/*"><details><summary>Ander feestframe gebruiken</summary><label class="btn secondary" for="custom">Kies transparante PNG</label><input id="custom" type="file" accept="image/png"><button id="reset" class="secondary">Herstel Chris 50-frame</button></details><p id="status" role="status"></p><small>Foto's blijven op je toestel. Open HeyPhoto om te printen.</small></main><script>
-const $=id=>document.getElementById(id),c=$('out'),ctx=c.getContext('2d'),frame=$('overlay');let photo=null;const status=t=>$('status').textContent=t;
-function load(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error('Afbeelding kon niet worden geopend'))};im.src=u})}
-function draw(){if(!photo||!frame.complete||!frame.naturalWidth)return;const w=c.width,h=c.height,s=Math.max(w/photo.naturalWidth,h/photo.naturalHeight),pw=photo.naturalWidth*s,ph=photo.naturalHeight*s;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.drawImage(photo,(w-pw)/2,(h-ph)/2,pw,ph);ctx.drawImage(frame,0,0,w,h);c.hidden=false;$('hint').hidden=true;$('share').disabled=$('save').disabled=false;status('Klaar om te printen!')}
-for(const id of ['camera','gallery'])$(id).onchange=async e=>{try{if(e.target.files[0]){photo=await load(e.target.files[0]);draw()}}catch(err){status(err.message)}finally{e.target.value=''}};
-frame.onload=draw;let customURL; $('custom').onchange=e=>{if(!e.target.files[0])return;if(customURL)URL.revokeObjectURL(customURL);customURL=URL.createObjectURL(e.target.files[0]);frame.src=customURL;e.target.value=''};$('reset').onclick=()=>{frame.src='frame.png';if(customURL)URL.revokeObjectURL(customURL);customURL=null};frame.onerror=()=>{if(new URL(frame.src).pathname.endsWith('/frame.png')){frame.src='frame.svg';status('Het nieuwe fotoframe is nog niet toegevoegd. Tijdelijk wordt het oude frame gebruikt.')}else status('Frame kon niet worden geladen.')};
-const blob=()=>new Promise(r=>c.toBlob(r,'image/jpeg',.98));function download(b){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Chris50-'+Date.now()+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}$('save').onclick=async()=>download(await blob());$('share').onclick=async()=>{const b=await blob(),f=new File([b],'Chris50-'+Date.now()+'.jpg',{type:'image/jpeg'});try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else download(b)}catch(e){if(e.name!=='AbortError')status('Delen lukt niet. Gebruik Download foto.')}};
-</script></body></html>
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <title>Photobooth</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #101010; color: #f8e6ba; font: 16px system-ui; text-align: center }
+    main { max-width: 440px; margin: auto; padding: max(18px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)) }
+    .masthead { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 16px }
+    .masthead h1 { margin: 0; color: #fff3d4; font: 800 clamp(32px, 8.5vw, 48px)/1.07 system-ui, sans-serif; letter-spacing: -.055em }
+    .masthead em { color: #edcc7f; font: italic 400 1.05em/1 Georgia, serif }
+    .masthead-mark { flex: 0 0 20px; width: 20px; height: 20px; color: #edcc7f }
+    p { margin: 6px 0 14px }
+    .stage {
+      position: relative; width: min(100%, 38.19vh); width: min(100%, 38.19dvh);
+      aspect-ratio: 638 / 969; margin: 0 auto 12px; background: #242424; border-radius: 12px; overflow: hidden;
+    }
+    .stage :is(video, canvas, #overlay, #hint) { position: absolute; inset: 0; width: 100%; height: 100% }
+    .stage video { object-fit: cover; object-position: center; display: block }
+    #overlay { pointer-events: none }
+    #overlay img, .stage canvas { width: 100%; height: 100%; display: block }
+    #hint { display: grid; place-items: center; padding: 12px; color: #eee }
+    button, label.btn {
+      display: block; width: 100%; min-height: 46px; padding: 12px; margin: 8px 0; border: 0; border-radius: 12px;
+      background: #e8c46d; color: #151515; font: 650 16px system-ui; cursor: pointer;
+    }
+    .secondary { background: #292929; color: #f8e6ba }
+    button:disabled { opacity: .48; cursor: default }
+    :focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+    .stage.editable { touch-action: none; cursor: grab; user-select: none }
+    .stage.editable:active { cursor: grabbing }
+    .crop-controls { margin: 0 0 12px }
+    #crop-help { color: #ddd; font-size: 13px; margin: 0 }
+    .crop-controls button { display: inline-block; width: auto; min-height: 44px; margin: 0; padding: 8px 13px; background: transparent; color: #f8e6ba; font-size: 13px; text-decoration: underline; text-underline-offset: .22em }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+    .camera-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px }
+    .camera-options button { margin: 0 }
+    .file-input { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+    .file-input:focus-visible + label { outline: 2px solid #fff; outline-offset: 3px }
+    details { margin-top: 16px }
+    small, #status { color: #ccc }
+    #status:empty { display: none }
+    [hidden] { display: none !important }
+  </style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <h1 aria-label="Photobooth">Photo<em>booth</em></h1>
+    <svg class="masthead-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 0c0 8 4 12 12 12-8 0-12 4-12 12 0-8-4-12-12-12 8 0 12-4 12-12Z"/>
+    </svg>
+  </header>
+  <div id="stage" class="stage" role="group" aria-label="Fotokader">
+    <span id="hint">Maak je eerste feestfoto</span>
+    <video id="live" autoplay muted playsinline aria-label="Live camerabeeld" hidden></video>
+    <div id="overlay" aria-hidden="true"></div>
+    <canvas id="out" width="638" height="969" role="img" aria-label="Foto in het feestframe" hidden></canvas>
+  </div>
+  <div id="crop-controls" class="crop-controls" hidden>
+    <p id="crop-help">Sleep of knijp om bij te snijden.</p>
+    <span id="crop-keys" class="visually-hidden">Gebruik de pijltjestoetsen om te verschuiven, plus en min om te zoomen, en Home om de uitsnede te resetten.</span>
+    <button id="reset-crop" type="button">Terug naar midden</button>
+  </div>
+  <div id="start-actions">
+    <button id="open" type="button">Camera openen</button>
+    <div id="fallback" hidden>
+      <input id="camera" class="file-input" type="file" accept="image/*" capture="environment">
+      <label class="btn secondary" for="camera">Camera-app zonder live kader</label>
+    </div>
+    <button id="share" type="button" disabled>Deel / bewaar foto</button>
+    <button id="save" type="button" class="secondary" disabled>Download foto</button>
+    <input id="gallery" class="file-input" type="file" accept="image/*">
+    <label class="btn secondary" for="gallery">Kies bestaande foto</label>
+    <details>
+      <summary>Ander feestframe gebruiken</summary>
+      <input id="custom" class="file-input" type="file" accept="image/png">
+      <label class="btn secondary" for="custom">Kies transparante PNG</label>
+      <button id="reset" type="button" class="secondary">Herstel Chris 50-frame</button>
+    </details>
+  </div>
+  <div id="camera-actions" hidden>
+    <button id="take" type="button" disabled>Maak foto</button>
+    <div class="camera-options">
+      <button id="flip" type="button" class="secondary" disabled>Wissel camera</button>
+      <button id="stop" type="button" class="secondary">Sluit camera</button>
+    </div>
+  </div>
+  <p id="status" role="status"></p>
+  <small>Foto’s blijven op je toestel. Open HeyPhoto om te printen.</small>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
+const width = canvas.width, height = canvas.height;
+let photo, frame, frameURL, jpeg, stream, cameraTimer, crop;
+let paintRequest = 0, exportTimer;
+let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
+const status = message => { $('status').textContent = message; };
+
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('Afbeelding kon niet worden geopend.'));
+    image.src = url;
+  });
+}
+
+// Identical to object-fit: cover with a centered object-position on the live video.
+function drawCover(context, source, sourceWidth, sourceHeight, placement) {
+  const scale = Math.max(width / sourceWidth, height / sourceHeight) * (placement?.zoom ?? 1);
+  const w = sourceWidth * scale, h = sourceHeight * scale;
+  context.drawImage(source, (width - w) / 2 + (placement?.x ?? 0), (height - h) / 2 + (placement?.y ?? 0), w, h);
+}
+
+function show() {
+  const live = mode !== 'idle';
+  const composed = Boolean(!live && photo && frame);
+  const ready = Boolean(mode === 'live' && video.readyState >= 2 && video.videoWidth && video.videoHeight);
+  $('start-actions').hidden = live;
+  $('camera-actions').hidden = !live;
+  video.hidden = !live;
+  $('overlay').hidden = composed;
+  canvas.hidden = !composed;
+  $('hint').hidden = live || composed;
+  setCropVisible(composed && Boolean(crop));
+  if (ready) clearTimeout(cameraTimer);
+  $('take').disabled = !ready || !frame;
+  $('flip').disabled = !ready;
+  $('share').disabled = $('save').disabled = !composed || !jpeg;
+}
+
+function compose(deferExport = false) {
+  cancelAnimationFrame(paintRequest);
+  paintRequest = 0;
+  clearTimeout(exportTimer);
+  const stamp = ++exportVersion;
+  jpeg = null;
+  show();
+  if (!photo || !frame) return;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, width, height);
+  drawCover(ctx, photo, photo.naturalWidth || photo.width, photo.naturalHeight || photo.height, crop);
+  ctx.drawImage(frame, 0, 0, width, height);
+  const encode = () => canvas.toBlob(blob => {
+    if (stamp !== exportVersion) return;
+    jpeg = blob;
+    show();
+    if (mode === 'idle') status(blob ? 'Klaar om te bewaren of te printen.' : 'Foto kon niet worden opgeslagen.');
+  }, 'image/jpeg', 0.98);
+  if (deferExport) exportTimer = setTimeout(encode, 120);
+  else encode();
+}
+function queueCropPaint() {
+  if (paintRequest) return;
+  ++exportVersion;
+  clearTimeout(exportTimer);
+  jpeg = null;
+  show();
+  paintRequest = requestAnimationFrame(() => compose(true));
+}
+
+const activePointers = new Map();
+let gesture = null;
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const defaultCrop = () => ({ zoom: 1, x: 0, y: 0 });
+function setCropVisible(visible) {
+  $('crop-controls').hidden = !visible;
+  stage.classList.toggle('editable', visible);
+  stage.tabIndex = visible ? 0 : -1;
+  if (visible) stage.setAttribute('aria-describedby', 'crop-help crop-keys');
+  else {
+    stage.removeAttribute('aria-describedby');
+    activePointers.clear();
+    gesture = null;
+  }
+}
+function placePhoto(zoom, x, y) {
+  if (!crop || !photo || mode !== 'idle') return;
+  const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight) * zoom;
+  const limitX = Math.max(0, (photo.naturalWidth * scale - width) / 2);
+  const limitY = Math.max(0, (photo.naturalHeight * scale - height) / 2);
+  crop = { zoom, x: clamp(x, -limitX, limitX), y: clamp(y, -limitY, limitY) };
+  queueCropPaint();
+}
+function zoomAround(value, origin = { x: 0, y: 0 }) {
+  if (!crop) return;
+  const zoom = clamp(value, 1, 3), factor = zoom / crop.zoom;
+  placePhoto(zoom, origin.x - (origin.x - crop.x) * factor, origin.y - (origin.y - crop.y) * factor);
+}
+const resetCrop = () => placePhoto(1, 0, 0);
+$('reset-crop').onclick = resetCrop;
+
+function point(event) {
+  const rect = stage.getBoundingClientRect();
+  return { x: (event.clientX - rect.left) * width / rect.width - width / 2,
+    y: (event.clientY - rect.top) * height / rect.height - height / 2 };
+}
+function pointerShape() {
+  const [a, b] = activePointers.values();
+  if (!a) return null;
+  return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
+    : { ...a, distance: 0 };
+}
+function startGesture() {
+  const shape = pointerShape();
+  gesture = crop && shape ? { shape, crop: { ...crop } } : null;
+}
+stage.addEventListener('pointerdown', event => {
+  if (!crop || !stage.classList.contains('editable') || event.button !== 0 || activePointers.size >= 2) return;
+  stage.setPointerCapture(event.pointerId);
+  activePointers.set(event.pointerId, point(event));
+  startGesture();
+});
+stage.addEventListener('pointermove', event => {
+  if (!gesture || !activePointers.has(event.pointerId)) return;
+  activePointers.set(event.pointerId, point(event));
+  const now = pointerShape(), start = gesture.shape, initial = gesture.crop;
+  const zoom = start.distance ? clamp(initial.zoom * now.distance / start.distance, 1, 3) : initial.zoom;
+  const factor = zoom / initial.zoom;
+  placePhoto(zoom, now.x - (start.x - initial.x) * factor, now.y - (start.y - initial.y) * factor);
+});
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(name, event => {
+  if (activePointers.delete(event.pointerId)) startGesture();
+});
+stage.addEventListener('dblclick', event => {
+  if (!crop || !stage.classList.contains('editable')) return;
+  zoomAround(crop.zoom < 1.5 ? 2 : 1, point(event));
+});
+stage.addEventListener('keydown', event => {
+  if (!crop || !stage.classList.contains('editable') || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (['+', '=', '-', '−', 'Home'].includes(event.key)) {
+    event.preventDefault();
+    if (event.key === 'Home') resetCrop();
+    else zoomAround(crop.zoom + (['+', '='].includes(event.key) ? .25 : -.25));
+    return;
+  }
+  const step = event.shiftKey ? 40 : 10;
+  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+  if (!Object.hasOwn(moves, event.key)) return;
+  event.preventDefault();
+  const [x, y] = moves[event.key];
+  placePhoto(crop.zoom, crop.x + x, crop.y + y);
+});
+
+async function setFrame(file) {
+  const stamp = ++frameVersion;
+  const url = file ? URL.createObjectURL(file) : 'frame.png';
+  let keepURL = false;
+  try {
+    let candidate;
+    try { candidate = await loadImage(url); }
+    catch (error) {
+      if (file) throw error;
+      candidate = await loadImage('frame.svg');
+    }
+    if (stamp !== frameVersion) return;
+    const previousURL = frameURL;
+    frameURL = file ? url : null;
+    keepURL = Boolean(frameURL);
+    frame = candidate;
+    frame.alt = '';
+    $('overlay').replaceChildren(frame);
+    if (previousURL) URL.revokeObjectURL(previousURL);
+    compose();
+  } catch {
+    if (stamp === frameVersion) status('Frame kon niet worden geladen.');
+  } finally {
+    if (file && !keepURL) URL.revokeObjectURL(url);
+  }
+}
+
+const stopStream = media => media?.getTracks().forEach(track => track.stop());
+function closeCamera(message = '', focus = false) {
+  cameraVersion++;
+  clearTimeout(cameraTimer);
+  stopStream(stream);
+  stream = null;
+  video.srcObject = null;
+  mode = 'idle';
+  show();
+  if (message) status(message);
+  else status(photo && jpeg ? 'Klaar om te bewaren of te printen.' : '');
+  if (focus) $('open').focus();
+}
+
+function cameraFailed(message) {
+  $('fallback').hidden = false;
+  closeCamera(message);
+  $('camera').focus();
+}
+
+async function openCamera() {
+  closeCamera();
+  const stamp = cameraVersion;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    cameraFailed('Deze browser kan geen live kader tonen. Gebruik Safari via HTTPS of open de camera-app zonder live kader.');
+    return;
+  }
+  mode = 'starting';
+  show();
+  status('Camera openen…');
+  $('stop').focus();
+  try {
+    const media = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    if (stamp !== cameraVersion) { stopStream(media); return; }
+    stream = media;
+    const track = media.getVideoTracks()[0];
+    if (!track) throw new Error('Geen videotrack');
+    track.addEventListener('ended', () => {
+      if (stamp === cameraVersion) cameraFailed('De camera is gestopt. Open hem opnieuw of gebruik de camera-app.');
+    }, { once: true });
+    const actualFacing = track.getSettings().facingMode;
+    if (actualFacing === 'user' || actualFacing === 'environment') facing = actualFacing;
+    video.srcObject = media;
+    cameraTimer = setTimeout(() => {
+      if (stamp === cameraVersion && (video.readyState < 2 || !video.videoWidth)) cameraFailed('Geen live camerabeeld ontvangen. Probeer Safari of de camera-app.');
+    }, 10000);
+    await video.play();
+    if (stamp !== cameraVersion) return;
+    mode = 'live';
+    show();
+    status('Zet iedereen binnen het fotovlak en tik op Maak foto.');
+  } catch (error) {
+    if (stamp !== cameraVersion) return;
+    cameraFailed(error.name === 'NotAllowedError'
+      ? 'Geef Safari toegang tot je camera voor een live kader, of gebruik de camera-app.'
+      : 'Live camera kon niet openen. Gebruik de camera-app of kies een foto.');
+  }
+}
+
+for (const event of ['loadeddata', 'playing', 'resize']) video.addEventListener(event, show);
+$('open').onclick = openCamera;
+$('stop').onclick = () => closeCamera('', true);
+$('flip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; void openCamera(); };
+$('take').onclick = () => {
+  if ($('take').disabled) return;
+  crop = null;
+  photo = document.createElement('canvas');
+  photo.width = width;
+  photo.height = height;
+  drawCover(photo.getContext('2d'), video, video.videoWidth, video.videoHeight);
+  closeCamera('Foto verwerken…');
+  compose();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && mode !== 'idle') closeCamera(); });
+window.addEventListener('pagehide', () => { if (mode !== 'idle') closeCamera(); });
+
+for (const id of ['camera', 'gallery']) $(id).onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    photo = await loadImage(url);
+    crop = defaultCrop();
+    compose();
+  }
+  catch { status('Afbeelding kon niet worden geopend.'); }
+  finally { URL.revokeObjectURL(url); }
+};
+$('custom').onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (file) void setFrame(file);
+};
+$('reset').onclick = () => setFrame();
+void setFrame();
+
+const name = () => 'Chris50-' + Date.now() + '.jpg';
+function download() {
+  if (!jpeg) return;
+  const url = URL.createObjectURL(jpeg), link = document.createElement('a');
+  link.href = url;
+  link.download = name();
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$('save').onclick = download;
+$('share').onclick = async () => {
+  if (!jpeg) return;
+  const file = new File([jpeg], name(), { type: 'image/jpeg' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+    else download();
+  } catch (error) {
+    if (error.name !== 'AbortError') status('Delen lukt niet. Gebruik Download foto.');
+  }
+};
+</script>
+</body>
+</html>

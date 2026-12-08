@@ -13,23 +13,20 @@ De losse decoraties voor een toekomstige frame-editor horen in de repository-hoo
 - `bierpul.png`
 - `discobal.png`
 
-**Status:** de vijf benodigde PNG-bestanden zijn op `main` geüpload. Deze PR schakelt de standaard-overlay naar `frame.png`; `frame.svg` blijft alleen als fallback bestaan.
-
 ## Gebruik
 
-1. Open de app op je telefoon en maak of kies een foto.
-2. De foto wordt centraal bijgesneden naar 638 × 969 pixels, passend bij 54 × 82 mm.
-3. Het transparante feestframe wordt over de foto geplaatst.
-4. Deel of download het resultaat, en print vervolgens via HeyPhoto.
+1. Open de app via HTTPS op je telefoon en tik op **Camera openen**. Sta cameratoegang toe.
+2. Je ziet het gekozen feestframe meteen over het live beeld. Zet iedereen binnen het fotovlak en tik op **Maak foto**. De opgeslagen foto gebruikt dezelfde gecentreerde uitsnede (638 × 969 pixels).
+3. Deel of download het resultaat, en print vervolgens via HeyPhoto.
 
-Foto's blijven in de browser; er is geen serverupload of account nodig.
+Je kunt ook een bestaande foto kiezen. Sleep die in het kader en zoom met twee vingers (100–300%). Op de computer kun je ook dubbelklikken om te zoomen. Met het fotokader in focus verplaats je de foto met de pijltjestoetsen en zoom je met **+** en **−**. **Terug naar midden** of **Home** herstelt de oorspronkelijke uitsnede. De JPG gebruikt de gekozen plaatsing. Als live cameratoegang niet lukt, blijft de camera-app beschikbaar, maar daarin zie je het kader pas na de opname. Foto’s blijven in je browser; er is geen upload of account nodig. De app vraagt geen microfoontoegang.
 
 ## Deployment
 
-Een statische website zonder buildstap. Importeer de repository in Vercel als **Other** (output directory `.`). HTTPS is aanbevolen voor cameratoegang.
+Een statische website zonder buildstap. Importeer de repository in Vercel als **Other** (output directory `.`). Een beveiligde HTTPS-pagina is nodig voor live cameratoegang.
 
 ## Beperkingen
 
 - Camera-, afdruk- en HeyPhoto-gedrag moeten op een echte iPhone en printer worden getest.
-- De foto-uitsnede wordt momenteel automatisch gecentreerd.
+- Live camera-opnames gebruiken een gecentreerde uitsnede; galerijfoto’s zijn verstelbaar.
 - Direct printen vanuit de browser naar HeyPhoto is niet geïmplementeerd.
