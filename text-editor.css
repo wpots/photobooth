@@ -131,3 +131,12 @@
 
 .sheet-actions { display: flex; align-items: center; gap: 5px }
 #design-panel #design-place-text { min-height: 44px; border-radius: 999px; background: #e8c46d; color: #16130e }
+
+#design-blank-history { margin: 4px 0 0; color: #e0d1b3; font-size: 13px }
+#design-blank-history summary { cursor: pointer; min-height: 34px; display: list-item; padding: 8px 0 }
+#design-drafts { display: grid; gap: 4px }
+#design-panel #design-drafts button { width: 100%; min-height: 44px; text-align: left; overflow-wrap: anywhere }
+#design-history-status:empty { display: none }
+
+.frame-actions { display: flex; gap: 8px; margin: 8px 0 }
+.frame-actions button { flex: 1 1 0; min-width: 0; margin: 0; padding: 8px 6px; font-size: 15px }
