@@ -55,6 +55,11 @@
       <path d="M12 0c0 8 4 12 12 12-8 0-12 4-12 12 0-8-4-12-12-12 8 0 12-4 12-12Z"/>
     </svg>
   </header>
+  <header id="design-topbar" hidden>
+    <h2>Maak eigen frame</h2>
+    <button id="design-done" type="button">Klaar</button>
+  </header>
+  <div id="stage-wrap">
   <div id="stage" class="stage" role="group" aria-label="Fotokader">
     <span id="hint">Maak je eerste feestfoto</span>
     <video id="live" autoplay muted playsinline aria-label="Live camerabeeld" hidden></video>
@@ -62,41 +67,58 @@
     <canvas id="out" width="638" height="969" role="img" aria-label="Foto in het feestframe" hidden></canvas>
     <div id="design-selection" aria-hidden="true" hidden></div>
   </div>
+  </div>
   <div id="crop-controls" class="crop-controls" hidden>
     <p id="crop-help">Sleep of knijp om bij te snijden.</p>
     <span id="crop-keys" class="visually-hidden">Gebruik de pijltjestoetsen om te verschuiven, plus en min om te zoomen, en Home om de uitsnede te resetten.</span>
     <button id="reset-crop" type="button">Terug naar midden</button>
   </div>
-  <section id="design-panel" class="design-panel" aria-labelledby="design-heading" hidden>
-    <h2 id="design-heading">Jouw frame</h2>
-    <p id="design-help">Sleep een sticker of tekst. Knijp en draai met twee vingers.</p>
-    <span id="design-keys" class="visually-hidden">Gebruik de pijltjestoetsen om de gekozen laag te verplaatsen, plus en min voor de grootte, en Q en E om te draaien.</span>
-    <label for="design-preset">Frame</label>
-    <select id="design-preset">
-      <option value="" disabled>Kies een kader</option>
-      <option value="chris">Chris 50</option>
-      <option value="greenberry">Greenberry</option>
-      <option value="custom" hidden disabled>Eigen PNG</option>
-    </select>
-    <div id="design-contents" hidden>
-      <label id="design-top-container" hidden><input type="checkbox" id="design-top"> Disco-bovenrand</label>
-      <div id="design-layers" class="design-layers" role="group" aria-label="Lagen"></div>
-      <button id="design-add" type="button" class="add">+ Tekst toevoegen</button>
-      <details id="design-stickers" hidden>
-        <summary>Stickers kiezen</summary>
-        <div id="design-sticker-options" class="sticker-options"></div>
-        <h3 class="doodle-title">Doodles</h3>
-        <div id="design-doodle-options" class="sticker-options"></div>
-      </details>
-      <div id="design-fields" hidden>
-      <div id="design-type-fields">
-        <div>
-          <label for="design-text">Tekst</label>
-          <input id="design-text" type="text" maxlength="120">
+  <section id="design-panel" aria-label="Ontwerpgereedschap" hidden>
+    <div id="design-sheet" tabindex="-1" role="region" aria-labelledby="design-title" hidden>
+      <div class="sheet-heading">
+        <h2 id="design-title">Frame</h2>
+        <button id="design-close" type="button" class="sheet-close" aria-label="Sluit gereedschap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div id="sheet-frame" hidden>
+          <div id="design-presets" class="preset-grid" role="group" aria-label="Fotokaders">
+            <button type="button" data-preset="chris">
+              <span class="preset-icon chris-icon" aria-hidden="true"></span><span>Chris 50</span>
+            </button>
+            <button type="button" data-preset="greenberry">
+              <span class="preset-icon greenberry-icon" aria-hidden="true"></span><span>Greenberry</span>
+            </button>
+            <button type="button" data-preset="custom" hidden disabled>
+              <span class="preset-icon" aria-hidden="true"></span><span>Eigen PNG</span>
+            </button>
+          </div>
+          <p class="sheet-hint">Kies alleen het kader. Daarna maak je het zelf af.</p>
         </div>
-        <div class="design-two">
-        <div>
-          <label for="design-font">Lettertype</label>
+        <div id="sheet-stickers" hidden>
+          <div id="design-categories" class="category-scroll" role="group" aria-label="Stickercategorieën">
+            <button type="button" data-category="chris">Chris 50</button>
+            <button type="button" data-category="greenberry">Greenberry</button>
+            <button type="button" data-category="doodles">Doodles</button>
+            <button type="button" data-category="silver">Zilver &amp; wit</button>
+          </div>
+          <div id="design-sticker-options" class="sticker-options"></div>
+        </div>
+        <div id="sheet-layers" hidden>
+          <div class="layer-actions">
+            <div id="design-layers" class="design-layers" role="group" aria-label="Lagen"></div>
+            <button id="design-add" type="button" class="add">+ Tekst</button>
+          </div>
+          <p id="design-empty" class="sheet-hint">Nog geen lagen. Voeg tekst of een sticker toe.</p>
+          <div id="design-fields" hidden>
+            <div id="design-type-fields">
+              <div>
+                <label for="design-text">Tekst</label>
+                <input id="design-text" type="text" maxlength="120">
+              </div>
+              <div>
+                <label for="design-font">Lettertype</label>
           <select id="design-font">
             <option value="marquee">Bungee Shade · Lichtletters</option>
             <option value="retro">Shrikhand · Retro</option>
@@ -111,44 +133,45 @@
             <option value="cormorant">Cormorant Garamond · Klassiek chic</option>
             <option value="calligraphy">Lavishly Yours · Fijne kalligrafie</option>
           </select>
-        </div>
-        <span id="design-font-sample" aria-hidden="true">Aa Photobooth</span>
-        </div>
-      </div>
-      <div class="design-two">
-        <div>
-          <label for="design-size">Grootte (px)</label>
-          <div class="design-number">
-            <button type="button" id="design-smaller" class="step" aria-label="Verklein tekst">−</button>
-            <input id="design-size" type="number" min="12" max="220" step="any" inputmode="decimal">
-            <button type="button" id="design-larger" class="step" aria-label="Vergroot tekst">+</button>
+              </div>
+            </div>
+            <div class="layer-placement">
+              <div>
+                <label for="design-size">Grootte (px)</label>
+                <div class="design-number">
+                  <button type="button" id="design-smaller" class="step" aria-label="Verklein laag">−</button>
+                  <input id="design-size" type="number" min="12" max="220" step="any" inputmode="decimal">
+                  <button type="button" id="design-larger" class="step" aria-label="Vergroot laag">+</button>
+                </div>
+              </div>
+              <div id="design-colors">
+                <label for="design-color">Kleur</label>
+                <input id="design-color" type="color" value="#302832">
+              </div>
+              <button id="design-remove" type="button" class="discard" aria-label="Verwijder tekst">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/></svg>
+              </button>
+            </div>
           </div>
         </div>
-        <div>
-          <label for="design-angle">Draaien (°)</label>
-          <input id="design-angle" type="number" min="-180" max="180" step="any" inputmode="decimal">
-        </div>
-      </div>
-      <div class="design-colors" id="design-colors">
-        <fieldset>
-          <legend>Kleur</legend>
-          <div id="design-swatches">
-            <button type="button" data-color="#302832" aria-label="Inkt"><span style="background:#302832"></span></button>
-            <button type="button" data-color="#5801ff" aria-label="Greenberry paars"><span style="background:#5801ff"></span></button>
-            <button type="button" data-color="#ff554e" aria-label="Koraal"><span style="background:#ff554e"></span></button>
-            <button type="button" data-color="#87808d" aria-label="Zilver"><span style="background:#87808d"></span></button>
-            <button type="button" data-color="#ffffff" aria-label="Wit"><span style="background:#fff"></span></button>
-          </div>
-        </fieldset>
-        <div>
-          <label for="design-color">Eigen kleur</label>
-          <input id="design-color" type="color" value="#302832">
-        </div>
-      </div>
-      <button id="design-remove" type="button" class="discard">Verwijder tekst</button>
       </div>
     </div>
-    <button id="design-done" type="button">Klaar met ontwerpen</button>
+    <nav id="design-toolbar" aria-label="Frame aanpassen">
+      <button type="button" data-sheet="frame" aria-controls="design-sheet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m5 17 4-4 3 2 3-4 3 4"/></svg><span>Frame</span>
+      </button>
+      <button type="button" data-sheet="stickers" aria-controls="design-sheet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5.5zm0 0h-5.5a3 3 0 0 0-3 3V20"/><path d="M8 9h.01M14 9h.01"/></svg><span>Stickers</span>
+      </button>
+      <button type="button" data-sheet="text" aria-controls="design-sheet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14m-4 0h8"/></svg><span>Tekst</span>
+      </button>
+      <button type="button" data-sheet="layers" aria-controls="design-sheet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zm0 4 9 5 9-5m-18 4 9 5 9-5"/></svg><span>Lagen</span>
+      </button>
+    </nav>
+    <p id="design-help" class="design-help">Sleep om te verplaatsen. Draai en zoom met twee vingers.</p>
+    <span id="design-keys" class="visually-hidden">Gebruik de pijltjestoetsen om een laag te verplaatsen, plus en min voor de grootte, en Q en E om te draaien.</span>
   </section>
   <div id="start-actions">
     <button id="open" type="button">Camera openen</button>
@@ -184,12 +207,14 @@ const $ = id => document.getElementById(id);
 const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
 const width = canvas.width, height = canvas.height;
 const frameArt = $('frame-art'), frameContext = frameArt.getContext('2d');
-const frames = { legacy: null, chris: null, greenberry: null, greenberryTop: null, custom: null };
-let photo, jpeg, stream, cameraTimer, crop, frameReady = false, greenberryTopReady = false;
+const frames = { legacy: null, chris: null, greenberry: null, custom: null };
+let photo, jpeg, stream, cameraTimer, crop, frameReady = false;
 let paintRequest = 0, exportTimer;
 let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
 const status = message => { $('status').textContent = message; };
 const editor = createTextEditor({ stage, width, height, onChange: renderFrame, onMode: editing => {
+  document.body.classList.toggle('design-mode', editing);
+  $('design-topbar').hidden = !editing;
   $('hint').textContent = editing ? 'Hier komt je foto' : 'Maak je eerste feestfoto';
   status('');
   renderFrame();
@@ -205,11 +230,25 @@ function loadImage(url) {
   });
 }
 
-// Identical to object-fit: cover with a centered object-position on the live video.
-function drawCover(context, source, sourceWidth, sourceHeight, placement) {
-  const scale = Math.max(width / sourceWidth, height / sourceHeight) * (placement?.zoom ?? 1);
+const apertures = {
+  chris: { x: 27, y: 190, width: 584, height: 584 },
+  greenberry: { x: 27, y: 150, width: 584, height: 584 },
+};
+const fullAperture = { x: 0, y: 0, width, height };
+const aperture = () => apertures[editor.preset] ?? fullAperture;
+
+function coverGeometry(sourceWidth, sourceHeight, zoom, area) {
+  const scale = Math.max(area.width / sourceWidth, area.height / sourceHeight) * zoom;
   const w = sourceWidth * scale, h = sourceHeight * scale;
-  context.drawImage(source, (width - w) / 2 + (placement?.x ?? 0), (height - h) / 2 + (placement?.y ?? 0), w, h);
+  return { w, h, limitX: Math.max(0, (w - area.width) / 2), limitY: Math.max(0, (h - area.height) / 2) };
+}
+
+// The live video uses the same box and object-fit: cover calculation.
+function drawCover(context, source, sourceWidth, sourceHeight, placement) {
+  const area = aperture();
+  const { w, h, limitX, limitY } = coverGeometry(sourceWidth, sourceHeight, placement?.zoom ?? 1, area);
+  const x = clamp(placement?.x ?? 0, -limitX, limitX), y = clamp(placement?.y ?? 0, -limitY, limitY);
+  context.drawImage(source, area.x + (area.width - w) / 2 + x, area.y + (area.height - h) / 2 + y, w, h);
 }
 
 function show() {
@@ -277,9 +316,7 @@ function setCropVisible(visible) {
 }
 function placePhoto(zoom, x, y) {
   if (!crop || !photo || mode !== 'idle') return;
-  const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight) * zoom;
-  const limitX = Math.max(0, (photo.naturalWidth * scale - width) / 2);
-  const limitY = Math.max(0, (photo.naturalHeight * scale - height) / 2);
+  const { limitX, limitY } = coverGeometry(photo.naturalWidth, photo.naturalHeight, zoom, aperture());
   crop = { zoom, x: clamp(x, -limitX, limitX), y: clamp(y, -limitY, limitY) };
   queueCropPaint();
 }
@@ -292,9 +329,9 @@ const resetCrop = () => placePhoto(1, 0, 0);
 $('reset-crop').onclick = resetCrop;
 
 function point(event) {
-  const rect = stage.getBoundingClientRect();
-  return { x: (event.clientX - rect.left) * width / rect.width - width / 2,
-    y: (event.clientY - rect.top) * height / rect.height - height / 2 };
+  const rect = stage.getBoundingClientRect(), area = aperture();
+  return { x: (event.clientX - rect.left) * width / rect.width - (area.x + area.width / 2),
+    y: (event.clientY - rect.top) * height / rect.height - (area.y + area.height / 2) };
 }
 function pointerShape() {
   const [a, b] = activePointers.values();
@@ -346,10 +383,14 @@ stage.addEventListener('keydown', event => {
 function renderFrame() {
   const active = editor.preset;
   frameContext.clearRect(0, 0, width, height);
-  frameReady = Boolean(frames[active]) && (active !== 'greenberry' || !editor.discoTop || greenberryTopReady);
+  frameReady = Boolean(frames[active]);
   if (frames[active]) frameContext.drawImage(frames[active], 0, 0, width, height);
-  if (active === 'greenberry' && editor.discoTop && frames.greenberryTop)
-    frameContext.drawImage(frames.greenberryTop, 0, 0, width, height);
+  const area = aperture();
+  for (const element of [video, $('hint')]) Object.assign(element.style, {
+    left: `${area.x / width * 100}%`, top: `${area.y / height * 100}%`,
+    width: `${area.width / width * 100}%`, height: `${area.height / height * 100}%`,
+    right: 'auto', bottom: 'auto',
+  });
   editor.paint(frameContext);
   compose();
 }
@@ -363,11 +404,6 @@ async function loadFrames() {
     loadBase('legacy', loadImage('frame.png').catch(() => loadImage('frame.svg'))),
     loadBase('chris', loadImage('assets/chris50/frame.png')),
     loadBase('greenberry', loadImage('assets/greenberry/frame.png')),
-    loadImage('assets/greenberry/greenberry-disco-top.png').then(frame => { frames.greenberryTop = frame; })
-      .catch(() => {}).then(() => {
-        greenberryTopReady = true;
-        if (editor.preset === 'greenberry') renderFrame();
-      }),
   ];
   renderFrame();
   await Promise.all(tasks);
@@ -455,9 +491,9 @@ $('take').onclick = () => {
   if ($('take').disabled) return;
   crop = null;
   photo = document.createElement('canvas');
-  photo.width = width;
-  photo.height = height;
-  drawCover(photo.getContext('2d'), video, video.videoWidth, video.videoHeight);
+  photo.width = video.videoWidth;
+  photo.height = video.videoHeight;
+  photo.getContext('2d').drawImage(video, 0, 0);
   closeCamera('Foto verwerken…');
   compose();
 };

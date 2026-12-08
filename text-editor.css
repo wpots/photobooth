@@ -10,46 +10,92 @@
 @font-face { font-family: "Bodoni Moda"; src: url("assets/fonts/bodonimoda.woff2") format("woff2"); font-weight: 600; font-display: swap }
 @font-face { font-family: "Cormorant Garamond"; src: url("assets/fonts/cormorantgaramond.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap }
 @font-face { font-family: "Lavishly Yours"; src: url("assets/fonts/lavishlyyours.woff2") format("woff2"); font-weight: 400; font-display: swap }
+
+/* The capture view is unchanged; the editor is a viewport with a separate shelf. */
+.design-mode { overflow: hidden }
+.design-mode main {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 7px;
+  max-width: 660px; min-height: 0; height: 100vh; height: var(--design-viewport, 100dvh);
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.design-mode :is(.masthead, main > small, #status) { display: none }
+#design-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left }
+#design-topbar h2 { margin: 0; color: #fff3da; font-size: 19px; letter-spacing: -.025em }
+#design-done {
+  flex: 0 0 auto; width: auto; min-height: 44px; margin: 0; padding: 5px 16px;
+  border-radius: 999px; background: #e8c46d; color: #16130e; font-size: 14px;
+}
+.design-mode #stage-wrap { display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size }
+.design-mode .stage {
+  width: min(100%, 50vh); width: min(100%, calc(100cqh * .6584));
+  max-width: 100%; max-height: 100%; margin: 0; border-radius: 8px;
+}
 .stage.editing { touch-action: none; user-select: none; cursor: grab }
 .stage.editing:active { cursor: grabbing }
 #design-selection { position: absolute; transform-origin: 0 0; outline: 1.5px dashed #6337f2; box-shadow: 0 0 0 1px #fff; pointer-events: none; border-radius: 2px }
-.design-panel { text-align: left; background: #1c1c1b; border: 1px solid #36322b; border-radius: 14px; padding: 14px 14px 8px; margin-bottom: 12px }
-.design-panel h2 { font-size: 19px; margin: 0 }
-.design-panel label, .design-panel legend { display: block; font-size: 13px; font-weight: 650 }
-.design-panel :is(input:not([type=color], [type=checkbox]), select) { display: block; width: 100%; color: #fff3d4; color-scheme: dark; background: #101010; border: 1px solid #756854; border-radius: 8px; margin: 4px 0 0; min-height: 44px; padding: 8px 10px; font: 16px system-ui }
-.design-panel input[type=color] { display: block; width: 54px; height: 44px; margin-top: 4px; background: #101010; border: 1px solid #756854; border-radius: 8px; padding: 6px }
-#design-help { color: #ddd2bb; font-size: 13px; margin: 5px 0 12px }
-.design-layers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px }
-.design-panel :is(button.layer, button.add, button.step, button.discard) { min-height: 44px; border: 1px solid #645b4e; width: auto; margin: 0; padding: 6px 10px; background: #292725; color: #fff3d4; font-size: 13px }
-.design-panel button.layer { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.design-panel button.layer[aria-pressed=true] { border-color: #efcb7d; background: #3b2d16 }
-.design-panel button.add { margin-top: 8px }
-#design-fields { display: grid; gap: 10px; border-top: 1px solid #3b352b; margin-top: 13px; padding-top: 12px }
-.design-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px }
-.design-number { display: grid; grid-template-columns: 38px minmax(48px, 1fr) 38px; gap: 4px; align-items: end }
-.design-number input:not([type=color]) { padding-inline: 5px; text-align: center; appearance: textfield }
-.design-number input::-webkit-inner-spin-button { appearance: none }
-.design-panel #design-font-sample { display: grid; place-items: center; background: #292725; border-radius: 8px; font-size: 22px; color: #fff3d4; min-height: 44px; text-align: center }
-.design-colors { display: flex; align-items: end; gap: 8px; flex-wrap: wrap }
-.design-colors fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
-#design-swatches { display: flex; gap: 3px; flex-wrap: wrap }
-.design-panel #design-swatches button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 4px 0 0; background: #101010; border: 1px solid transparent; border-radius: 8px }
-.design-panel #design-swatches button[aria-pressed=true] { border-color: #edcc7f }
-#design-swatches span { display: block; width: 21px; height: 21px; border: 1px solid #a48e9b; border-radius: 50%; pointer-events: none }
-.design-panel button.discard { color: #ffd2be; margin: 0 auto 2px 0 }
-#design-done { margin-top: 12px }
-@media (max-width: 350px) {
-  .design-panel { padding-inline: 10px }
-  .design-two { gap: 8px }
-  #design-swatches { gap: 1px }
+#design-panel { min-width: 0; align-self: end; text-align: left }
+#design-sheet {
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  height: min(245px, 40vh); height: min(245px, 40dvh); padding: 0 11px 8px; margin-bottom: 5px;
+  border: 1px solid #444039; border-radius: 18px; background: #232222; overflow: hidden;
+  color: #fff1d2;
 }
-#design-type-fields { display: grid; gap: 10px }
-#design-top-container { margin-top: 6px; min-height: 44px; display: flex; align-items: center; gap: 7px; cursor: pointer }
-#design-top { width: 18px; height: 18px; accent-color: #efcb7d; margin: 0 }
-#design-stickers { margin-top: 8px; border: 1px solid #554b3d; border-radius: 9px; padding: 0 8px }
-#design-stickers summary { min-height: 44px; padding-block: 11px; font-size: 13px; font-weight: 650; cursor: pointer }
-.sticker-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 5px; padding: 0 0 7px }
-.design-panel button.sticker-option { margin: 0; min-height: 65px; padding: 4px; background: #312e2b; color: #fff3d4; font-size: 11px; overflow-wrap: anywhere }
-.sticker-option img { display: block; width: 70%; height: 33px; object-fit: contain; margin: 0 auto 2px }
-
-.doodle-title { color: #e9d8b8; font-size: 13px; margin: 4px 0 6px }
+#design-sheet:focus { outline: none }
+.sheet-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 36px }
+.sheet-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.015em }
+#design-panel button {
+  width: auto; margin: 0; color: #fff2d6; background: #33312e; font-family: system-ui;
+  border-radius: 10px; padding: 5px 9px; font-size: 12px;
+}
+#design-panel button[aria-pressed=true], #design-panel button[aria-expanded=true] { background: #594726; color: #fff5d5 }
+#design-panel .sheet-close { background: transparent; padding: 0; width: 40px; min-height: 37px; display: grid; place-items: center }
+.sheet-body { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin }
+.sheet-hint { color: #dfd4bf; font-size: 13px; margin: 7px 0 }
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px }
+#design-panel .preset-grid button { display: grid; place-items: center; gap: 7px; padding-block: 9px }
+.preset-icon { display: block; width: 29px; height: 29px; border: 3px solid #bca47a; border-radius: 3px; background: #121212 }
+.preset-icon.greenberry-icon { border-color: #bfb9c9 }
+.category-scroll, .design-layers {
+  display: flex; flex-wrap: nowrap; gap: 5px; overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: none; min-width: 0; padding: 2px 2px 4px; white-space: nowrap;
+}
+.category-scroll::-webkit-scrollbar, .design-layers::-webkit-scrollbar { display: none }
+#design-panel :is(.category-scroll, .design-layers) button { flex: 0 0 auto; border-radius: 999px; min-height: 40px }
+.sticker-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding-bottom: 2px }
+#design-panel button.sticker-option {
+  display: grid; grid-template-rows: 37px auto; place-items: center; gap: 2px;
+  min-height: 62px; padding: 3px 4px; font-size: 10px; line-height: 1.12; overflow-wrap: anywhere;
+}
+.sticker-option img { display: block; width: 100%; height: 37px; object-fit: contain; pointer-events: none }
+.layer-actions { display: flex; align-items: center; gap: 6px }
+#design-panel .layer-actions .add { white-space: nowrap; flex: 0 0 auto; min-height: 40px }
+#design-panel .design-layers button { max-width: 145px; overflow: hidden; text-overflow: ellipsis }
+#design-fields { display: grid; gap: 5px; padding: 1px 2px 2px }
+#design-type-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px }
+#design-panel label { display: block; font-size: 11px; font-weight: 650; color: #e0d1b3; margin-bottom: 2px }
+#design-panel :is(input:not([type=color]), select) {
+  display: block; width: 100%; min-height: 42px; margin: 0; padding: 5px 7px; color-scheme: dark;
+  color: #fff3db; background: #141414; border: 1px solid #655e55; border-radius: 8px; font: 16px system-ui;
+}
+#design-panel input[type=color] { display: block; width: 48px; height: 42px; margin: 0; background: #141414; border: 1px solid #655e55; border-radius: 8px; padding: 7px }
+.layer-placement { display: grid; grid-template-columns: minmax(110px, 1fr) auto auto; align-items: end; gap: 6px }
+.design-number { display: grid; grid-template-columns: 39px minmax(32px, 1fr) 39px; gap: 3px; align-items: end }
+#design-panel .design-number input { appearance: textfield; padding-inline: 3px; text-align: center }
+.design-number input::-webkit-inner-spin-button { appearance: none }
+#design-panel .design-number .step { min-height: 42px; font-size: 16px }
+#design-panel .discard { display: grid; place-items: center; width: 42px; min-height: 42px; color: #ffd2be }
+#design-toolbar { display: flex; justify-content: space-around; gap: 4px; padding: 3px; background: #242323; border: 1px solid #444039; border-radius: 16px }
+#design-toolbar svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; pointer-events: none }
+#design-panel #design-toolbar button {
+  flex: 1 1 0; display: grid; place-content: center; justify-items: center; gap: 2px;
+  min-width: 0; min-height: 48px; padding: 2px; background: transparent; font-size: 11px;
+}
+#design-panel #design-toolbar button[aria-expanded=true] { background: #594726 }
+.design-help { margin: 5px 0 0; text-align: center; color: #cec3b1; font-size: 11px }
+@media (orientation: landscape) and (max-height: 620px) {
+  .design-mode main { max-width: 960px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) }
+  #design-topbar { grid-column: 1 / -1 }
+  .design-mode #stage-wrap { grid-column: 1; grid-row: 2 }
+  #design-panel { grid-column: 2; grid-row: 2; max-height: 100%; overflow: auto }
+  #design-sheet { height: min(245px, calc(100dvh - 131px)) }
+}

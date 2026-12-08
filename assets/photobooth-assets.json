@@ -10,10 +10,10 @@
       "label": "Chris 50",
       "frame": "chris50/frame.png",
       "photoWindow": {
-        "x": 50,
-        "y": 222,
-        "width": 538,
-        "height": 538
+        "x": 27,
+        "y": 190,
+        "width": 584,
+        "height": 584
       },
       "stickers": [
         {
@@ -35,6 +35,16 @@
           "id": "discobal",
           "label": "Discobal",
           "src": "chris50/stickers/discobal.png"
+        },
+        {
+          "id": "chris50-feestbord",
+          "label": "Chris 50-feestbord",
+          "src": "chris50/stickers/chris50-feestbord.png"
+        },
+        {
+          "id": "feest-tekstballon",
+          "label": "Feest-tekstballon",
+          "src": "chris50/stickers/feest-tekstballon.png"
         }
       ]
     },
@@ -43,10 +53,10 @@
       "label": "Greenberry",
       "frame": "greenberry/frame.png",
       "photoWindow": {
-        "x": 50,
+        "x": 27,
         "y": 150,
-        "width": 538,
-        "height": 538
+        "width": 584,
+        "height": 584
       },
       "stickers": [
         {
@@ -83,9 +93,13 @@
           "id": "zilverster",
           "label": "Zilverster",
           "src": "greenberry/stickers/zilverster.png"
+        },
+        {
+          "id": "disco-glinsters",
+          "label": "Disco-glinsters",
+          "src": "greenberry/stickers/disco-glinsters.png"
         }
-      ],
-      "optionalTopDecoration": "greenberry/greenberry-disco-top.png"
+      ]
     }
   ],
   "sharedStickers": [
@@ -113,6 +127,28 @@
       "id": "lusje",
       "label": "Lusje",
       "src": "doodles/lusje.png"
+    }
+  ],
+  "silverStickers": [
+    {
+      "id": "sterrenregen",
+      "label": "Sterrenregen",
+      "src": "zilver/sterrenregen.png"
+    },
+    {
+      "id": "lichtgordijn",
+      "label": "Lichtgordijn",
+      "src": "zilver/lichtgordijn.png"
+    },
+    {
+      "id": "vonkenster",
+      "label": "Vonkenster",
+      "src": "zilver/vonkenster.png"
+    },
+    {
+      "id": "parelslinger",
+      "label": "Parelslinger",
+      "src": "zilver/parelslinger.png"
     }
   ]
 }
