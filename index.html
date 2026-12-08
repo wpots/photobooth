@@ -80,13 +80,19 @@
     <div id="design-sheet" tabindex="-1" role="region" aria-labelledby="design-title" hidden>
       <div class="sheet-heading">
         <h2 id="design-title">Frame</h2>
+        <div class="sheet-actions">
+          <button id="design-place-text" type="button" hidden disabled>Plaats tekst</button>
         <button id="design-close" type="button" class="sheet-close" aria-label="Sluit gereedschap">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
+        </div>
       </div>
       <div class="sheet-body">
         <div id="sheet-frame" hidden>
           <div id="design-presets" class="preset-grid" role="group" aria-label="Fotokaders">
+            <button type="button" data-preset="blank">
+              <span class="preset-icon blank-icon" aria-hidden="true"></span><span>Blanco</span>
+            </button>
             <button type="button" data-preset="chris">
               <span class="preset-icon chris-icon" aria-hidden="true"></span><span>Chris 50</span>
             </button>
@@ -224,7 +230,7 @@ const $ = id => document.getElementById(id);
 const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
 const width = canvas.width, height = canvas.height;
 const frameArt = $('frame-art'), frameContext = frameArt.getContext('2d');
-const frames = { legacy: null, chris: null, greenberry: null, custom: null };
+const frames = { legacy: null, blank: null, chris: null, greenberry: null, custom: null };
 let photo, jpeg, stream, cameraTimer, crop, frameReady = false;
 let paintRequest = 0, exportTimer;
 let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
@@ -248,6 +254,7 @@ function loadImage(url) {
 }
 
 const apertures = {
+  blank: { x: 27, y: 192, width: 584, height: 584 },
   chris: { x: 27, y: 190, width: 584, height: 584 },
   greenberry: { x: 27, y: 150, width: 584, height: 584 },
 };
@@ -277,7 +284,8 @@ function show() {
   video.hidden = !live;
   $('overlay').hidden = composed;
   canvas.hidden = !composed;
-  $('hint').hidden = live || composed;
+  $('hint').hidden = live || composed || (editor.editing && editor.preset === 'blank');
+  $('design-open').textContent = editor.preset === 'legacy' ? 'Maak eigen frame' : 'Bewerk huidig frame';
   setCropVisible(composed && Boolean(crop) && !editor.editing);
   if (ready) clearTimeout(cameraTimer);
   $('take').disabled = !ready || !frameReady || !editor.ready;
@@ -414,6 +422,15 @@ function renderFrame() {
 }
 
 async function loadFrames() {
+  const blank = document.createElement('canvas');
+  blank.width = width;
+  blank.height = height;
+  const blankContext = blank.getContext('2d');
+  blankContext.fillStyle = '#fff';
+  blankContext.fillRect(0, 0, width, height);
+  const open = apertures.blank;
+  blankContext.clearRect(open.x, open.y, open.width, open.height);
+  frames.blank = blank;
   const loadBase = (key, promise) => promise.then(frame => {
     frames[key] = frame;
     if (editor.preset === key) renderFrame();
@@ -540,7 +557,7 @@ $('reset').onclick = () => { frameVersion++; editor.setPreset('legacy'); renderF
 void loadFrames();
 
 const designStatus = message => { $('design-file-status').textContent = message; };
-const frameStem = () => ({ legacy: 'chris50', chris: 'chris50', greenberry: 'greenberry', custom: 'eigen' })[editor.preset];
+const frameStem = () => ({ legacy: 'chris50', blank: 'blanco', chris: 'chris50', greenberry: 'greenberry', custom: 'eigen' })[editor.preset];
 
 async function offerDesignFile(file, message) {
   // Mobile Safari can offer a Files destination in its native share sheet.
@@ -585,8 +602,8 @@ $('design-project-file').onchange = async event => {
   try {
     if (file.size > 64 * 1024) throw Error('Bestand te groot');
     const project = editor.validateProject(JSON.parse(await file.text()));
-    const theme = project.preset === 'chris' ? 'Chris 50' : 'Greenberry';
-    if (editor.hasDesign(project.preset) && !window.confirm(`Dit vervangt alleen je ${theme}-ontwerp. Je andere ontwerp blijft staan. Doorgaan?`)) {
+    const theme = { blank: 'Blanco', chris: 'Chris 50', greenberry: 'Greenberry' }[project.preset];
+    if (editor.hasDesign(project.preset) && !window.confirm(`Dit vervangt alleen je ${theme}-ontwerp. Je andere ontwerpen blijven staan. Doorgaan?`)) {
       designStatus('Je ontwerp is niet gewijzigd.');
       return;
     }
@@ -597,7 +614,7 @@ $('design-project-file').onchange = async event => {
   }
 };
 
-const name = () => ({ legacy: 'Chris50', chris: 'Chris50', greenberry: 'Greenberry', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
+const name = () => ({ legacy: 'Chris50', blank: 'Photobooth', chris: 'Chris50', greenberry: 'Greenberry', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
 function download() {
   if (!jpeg) return;
   const url = URL.createObjectURL(jpeg), link = document.createElement('a');

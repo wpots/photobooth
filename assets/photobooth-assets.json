@@ -307,9 +307,7 @@
       "id": "foliesnippers",
       "label": "Foliesnippers",
       "src": "champagne-goud/foliesnippers.png"
-    }
-  ],
-  "legacyGoldStickers": [
+    },
     {
       "id": "gouden-confettirand",
       "label": "Gouden confettirand",
@@ -339,6 +337,32 @@
       "id": "zwartgouden-lint",
       "label": "Zwartgouden lint",
       "src": "goud/zwartgouden-lint.png"
+    },
+    {
+      "id": "feestje-banner",
+      "label": "Feestje-banner",
+      "src": "goud/feestje-banner.png"
+    },
+    {
+      "id": "gouden-discobal",
+      "label": "Gouden discobal",
+      "src": "goud/gouden-discobal.png"
+    },
+    {
+      "id": "zwartgouden-ballonnen",
+      "label": "Zwartgouden ballonnen",
+      "src": "goud/zwartgouden-ballonnen.png"
     }
-  ]
+  ],
+  "neutralFrame": {
+    "id": "blank",
+    "label": "Blanco",
+    "color": "#ffffff",
+    "photoWindow": {
+      "x": 27,
+      "y": 192,
+      "width": 584,
+      "height": 584
+    }
+  }
 }

@@ -15,7 +15,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     cormorant: { name: 'Cormorant Garamond', weight: 600, style: 'italic', fallback: 'serif' },
     calligraphy: { name: 'Lavishly Yours', weight: 400, fallback: 'cursive' },
   };
-  const presets = ['legacy', 'chris', 'greenberry', 'custom'];
+  const presets = ['legacy', 'blank', 'chris', 'greenberry', 'custom'];
   const doodleSections = [
     { label: "Lief & feest", entries: { "bolletjesijs": "Bolletjesijs", "waterijsje": "Waterijsje", "strikje": "Strikje", "kadootje": "Kadootje", "lieve-brief": "Lieve brief" } },
     { label: "Hartjes & pijlen", entries: { "dubbelhart": "Dubbel hart", "lief-hart": "Lief hart", "gestikt-hart": "Gestikt hart", "hartpijl": "Hartpijl", "speelse-pijl": "Speelse pijl" } },
@@ -24,6 +24,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     { label: "Bloemen", entries: { "margrietje": "Margrietje", "tulpje": "Tulpje", "wilde-bloemetjes": "Wilde bloemetjes" } },
     { label: "Krabbels", entries: { "krabbelhart": "Krabbelhart", "kronkelpijl": "Kronkelpijl", "sterkrabbel": "Sterkrabbel", "streepjes": "Streepjes", "lusje": "Lusje" } },
   ];
+  const previousGold = { "gouden-confettirand": "Gouden confettirand", "gouden-confettihoek": "Gouden confettihoek", "champagne-confettistipjes": "Champagne confettistipjes", "gouden-krullint": "Gouden krullint", "gouden-discoglinsters": "Gouden discoglinsters", "zwartgouden-lint": "Zwartgouden lint", "feestje-banner": "Feestje-banner", "gouden-discobal": "Gouden discobal", "zwartgouden-ballonnen": "Zwartgouden ballonnen" };
   const stickerSets = {
     chris: { prefix: 'chris50/stickers/', entries: {
       vlaggetjes: 'Vlaggetjes', sterretjes: 'Gouden sterretjes', bierpul: 'Bierpul', discobal: 'Discobal',
@@ -38,17 +39,18 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     silver: { prefix: 'zilver/', entries: {
       sterrenregen: 'Sterrenregen', lichtgordijn: 'Lichtgordijn', vonkenster: 'Vonkenster', parelslinger: 'Parelslinger',
     } },
-    gold: { prefix: 'champagne-goud/', entries: { "champagnestrik": "Champagnestrik", "discohart": "Discohart", "gouden-lichtflitsen": "Gouden lichtflitsen", "foliesnippers": "Foliesnippers" } },
+    gold: { prefix: 'champagne-goud/', entries: { "champagnestrik": "Champagnestrik", "discohart": "Discohart", "gouden-lichtflitsen": "Gouden lichtflitsen", "foliesnippers": "Foliesnippers", ...previousGold } },
   };
-  // Keep archived choices renderable and importable without offering them in the picker.
-  const legacyGold = { prefix: 'goud/', entries: { "gouden-confettirand": "Gouden confettirand", "gouden-confettihoek": "Gouden confettihoek", "champagne-confettistipjes": "Champagne confettistipjes", "gouden-krullint": "Gouden krullint", "gouden-discoglinsters": "Gouden discoglinsters", "zwartgouden-lint": "Zwartgouden lint" } };
-  const stickerCatalog = Object.fromEntries([...Object.values(stickerSets), legacyGold].flatMap(({ prefix, entries }) =>
-    Object.entries(entries).map(([id, label]) => [id, { label, src: `assets/${prefix}${id}.png` }])));
+  const stickerCatalog = Object.fromEntries(Object.values(stickerSets).flatMap(({ prefix, entries }) =>
+    Object.entries(entries).map(([id, label]) => {
+      const dir = prefix === 'champagne-goud/' && Object.hasOwn(previousGold, id) ? 'goud/' : prefix;
+      return [id, { label, src: `assets/${dir}${id}.png` }];
+    })));
   const images = new Map(), pending = new Set();
   const storageKey = 'photobooth-design-v1';
   const limit = 32;
   const minSize = 12, maxSize = 220, maxSticker = 538;
-  const maxText = 240, maxLines = 8, supportedProject = ['chris', 'greenberry'];
+  const maxText = 240, maxLines = 8, supportedProject = ['blank', 'chris', 'greenberry'];
   const normalizeText = value => value.replace(/\r\n?/g, '\n').slice(0, maxText).split('\n').slice(0, maxLines).join('\n');
   const boundedNumber = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
   const get = id => document.getElementById(id);
@@ -70,7 +72,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   const untouchedV1 = row => Object.hasOwn(builtInV1, row.id) && row.type !== 'sticker' &&
     Object.entries(builtInV1[row.id]).every(([key, value]) => typeof value === 'number'
       ? Number.isFinite(row[key]) && Math.abs(row[key] - value) < 1e-8 : row[key] === value);
-  let layers = { legacy: [], chris: [], greenberry: [], custom: [] };
+  let layers = { legacy: [], blank: [], chris: [], greenberry: [], custom: [] };
   let preset = 'legacy', selected = null, editing = false, changeQueued = false, saveTimer = 0;
   let activeSheet = null, activeCategory = 'chris', focusReturn = null, needsMigration = false;
   let metrics = new Map(), customAvailable = false;
@@ -82,7 +84,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       if (!saved || ![1, 2].includes(saved.version)) return;
       needsMigration = saved.version === 1;
       if (presets.includes(saved.preset) && saved.preset !== 'custom') preset = saved.preset;
-      for (const key of ['chris', 'greenberry']) {
+      for (const key of supportedProject) {
         const used = new Set();
         if (!Array.isArray(saved.layers?.[key])) continue;
         layers[key] = saved.layers[key].slice(0, limit).flatMap(row => {
@@ -105,8 +107,8 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     clearTimeout(saveTimer);
     try {
       const activePreset = preset === 'custom' ? 'legacy' : preset;
-      const { chris, greenberry } = layers;
-      localStorage.setItem(storageKey, JSON.stringify({ version: 2, preset: activePreset, layers: { chris, greenberry } }));
+      const { blank, chris, greenberry } = layers;
+      localStorage.setItem(storageKey, JSON.stringify({ version: 2, preset: activePreset, layers: { chris, greenberry, blank } }));
     } catch { /* The design remains available in the active page. */ }
   }
   function change({ store = true } = {}) {
@@ -264,9 +266,16 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     const row = layer();
     if (row && document.activeElement !== sizeInput) sizeInput.value = round(row.size);
   }
+  function syncPlaceText() {
+    const row = layer(), button = get('design-place-text');
+    button.hidden = !['text', 'layers'].includes(activeSheet) || !row || row.type === 'sticker';
+    button.disabled = button.hidden || !row.text.trim();
+  }
+
   function showFields() {
     const row = layer();
     get('design-fields').hidden = !row;
+    syncPlaceText();
     const sticker = row?.type === 'sticker';
     get('design-type-fields').hidden = !row || sticker;
     get('design-colors').hidden = !row || sticker;
@@ -345,8 +354,8 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     for (const button of toolbar.children) button.disabled = preset === 'legacy' && button.dataset.sheet !== 'frame';
     get('design-save-project').disabled = !supportedProject.includes(preset);
     get('design-save-help').textContent = preset === 'custom'
-      ? 'Van je eigen PNG kun je weer een PNG bewaren. Bewerkbare bestanden werken voor Chris 50 en Greenberry.'
-      : 'Geen foto nodig. Het ontwerpbestand voor Chris 50 of Greenberry kun je later weer bewerken.';
+      ? 'Van je eigen PNG kun je weer een PNG bewaren. Kies Blanco, Chris 50 of Greenberry voor een bewerkbaar bestand.'
+      : 'Geen foto nodig. Een bewerkbaar ontwerpbestand kun je later weer openen.';
     get('design-help').textContent = preset === 'legacy' ? 'Kies een kader om te beginnen.'
       : 'Sleep om te verplaatsen. Draai en zoom met twee vingers.';
   }
@@ -354,6 +363,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     if (!editing || (preset === 'legacy' && !['frame', 'save'].includes(kind))) return;
     activeSheet = kind;
     sheet.hidden = false;
+    syncPlaceText();
     sheet.classList.toggle('sticker-shelf', kind === 'stickers');
     get('design-title').textContent = { frame: 'Frame', stickers: 'Stickers', text: 'Tekst', layers: 'Lagen', save: 'Bewaar of open ontwerp' }[kind];
     get('sheet-frame').hidden = kind !== 'frame';
@@ -369,6 +379,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   function closeSheet(restoreFocus = false) {
     activeSheet = null;
     sheet.hidden = true;
+    syncPlaceText();
     get('design-save').setAttribute('aria-expanded', 'false');
     for (const button of toolbar.children) button.setAttribute('aria-expanded', 'false');
     if (restoreFocus && focusReturn && !focusReturn.disabled) focusReturn.focus({ preventScroll: true });
@@ -408,6 +419,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     get('design-panel').hidden = !active;
     stage.classList.toggle('editing', active);
     if (active) {
+      if (preset === 'legacy') setPreset('blank');
       selected = null;
       drawList();
       showFields();
@@ -420,7 +432,6 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     }
     onMode(active);
     updateDesignViewport();
-    if (active && preset === 'legacy') openSheet('frame');
   }
   function normalizeSize(value, row = layer()) { return constrained(value, minSize, row?.type === 'sticker' ? maxSticker : maxSize); }
   function nudgeSize(delta) {
@@ -433,7 +444,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   }
   function updateDesignViewport() {
     const viewport = window.visualViewport;
-    const compact = editing && viewport && innerHeight - viewport.height > 60;
+    const compact = editing && viewport && Math.abs(viewport.scale - 1) < .02 && innerHeight - viewport.height > 60;
     if (compact) document.body.style.setProperty('--design-viewport', `${Math.round(viewport.height)}px`);
     else document.body.style.removeProperty('--design-viewport');
   }
@@ -449,6 +460,14 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     }
   };
   get('design-close').onclick = () => closeSheet(true);
+  get('design-place-text').onclick = () => {
+    const row = layer();
+    if (!row || row.type === 'sticker' || !row.text.trim()) return;
+    textInput.blur();
+    closeSheet();
+    stage.focus({ preventScroll: true });
+    save();
+  };
   toolbar.onclick = event => {
     const button = event.target.closest('button[data-sheet]');
     if (!button) return;
@@ -503,7 +522,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
     drawList();
     showFields();
     change();
-    textInput.focus();
+    textInput.focus({ preventScroll: true });
     textInput.select();
   };
   get('design-remove').onclick = () => {
@@ -529,6 +548,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       update({ text, y: maxY });
     else update({ text });
     updateListLabel(row);
+    syncPlaceText();
   };
   fontInput.onchange = () => {
     if (!Object.hasOwn(fonts, fontInput.value)) return;
@@ -545,7 +565,15 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
   get('design-larger').onclick = () => nudgeSize(5);
 
   const pointers = new Map();
-  let gesture = null, gestureMoved = false, lastTap = 0;
+  let gesture = null, gestureMoved = false, canDrag = false;
+  // Safari also generates non-standard gesture events; restrict the fallback to the canvas.
+  for (const name of ['gesturestart', 'gesturechange']) stage.addEventListener(name, event => {
+    if (editing && event.cancelable) event.preventDefault();
+  }, { passive: false });
+  for (const name of ['touchstart', 'touchmove']) stage.addEventListener(name, event => {
+    if (editing && event.cancelable && event.touches.length > 1 &&
+        Array.from(event.touches).every(touch => stage.contains(touch.target))) event.preventDefault();
+  }, { passive: false });
   function clearGesture() {
     const previous = [...pointers.keys()];
     pointers.clear();
@@ -583,16 +611,20 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       // Prefer the selected text when boxes overlap; otherwise use the visually top layer.
       const current = layer();
       const hit = current && contains(current, p) ? current : [...layers[preset]].reverse().find(row => contains(row, p));
-      if (!hit) return;
-      select(hit.id);
+      if (!hit && !current) return;
+      canDrag = Boolean(hit);
+      if (hit) select(hit.id);
       stage.focus({ preventScroll: true });
-    } else gestureMoved = true;
+    } else {
+      canDrag = true;
+      gestureMoved = true;
+    }
     stage.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, p);
     rebaseGesture();
   });
   stage.addEventListener('pointermove', event => {
-    if (!gesture || !pointers.has(event.pointerId)) return;
+    if (!gesture || !canDrag || !pointers.has(event.pointerId)) return;
     pointers.set(event.pointerId, point(event));
     const { start, row } = gesture, now = shape();
     if (Math.hypot(now.x - start.x, now.y - start.y) >= 5) gestureMoved = true;
@@ -605,13 +637,7 @@ const createTextEditor = ({ stage, width, height, onChange, onMode }) => {
       size, angle: angleDegrees(row.angle + radians * 180 / Math.PI) });
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(event, e => {
-    if (!pointers.delete(e.pointerId)) return;
-    rebaseGesture();
-    if (event === 'pointerup' && !pointers.size && !gestureMoved && layer()) {
-      // Let a second touch arrive before opening a drawer and changing preview scale.
-      cancelAnimationFrame(lastTap);
-      lastTap = requestAnimationFrame(() => { if (editing && !pointers.size) openSheet('layers', false); });
-    }
+    if (pointers.delete(e.pointerId)) rebaseGesture();
   });
   stage.addEventListener('keydown', event => {
     const row = layer();

@@ -41,7 +41,7 @@
   color: #fff1d2;
 }
 #design-sheet:focus { outline: none }
-.sheet-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 36px }
+.sheet-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 44px }
 .sheet-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.015em }
 #design-panel button {
   width: auto; margin: 0; color: #fff2d6; background: #33312e; font-family: system-ui;
@@ -55,6 +55,7 @@
 #design-panel .preset-grid button { display: grid; place-items: center; gap: 7px; padding-block: 9px }
 .preset-icon { display: block; width: 29px; height: 29px; border: 3px solid #bca47a; border-radius: 3px; background: #121212 }
 .preset-icon.greenberry-icon { border-color: #bfb9c9 }
+.preset-icon.blank-icon { border-color: #fff }
 .category-scroll, .design-layers {
   display: flex; flex-wrap: nowrap; gap: 5px; overflow-x: auto; overscroll-behavior-x: contain;
   scrollbar-width: none; min-width: 0; padding: 2px 2px 4px; white-space: nowrap;
@@ -127,3 +128,6 @@
 .design-mode[style*="--design-viewport"] #design-sheet { height: min(245px, calc(var(--design-viewport) * .58)) }
 
 .design-text-help { display: block; margin-top: 2px; color: #cec3b1; font-size: 10px }
+
+.sheet-actions { display: flex; align-items: center; gap: 5px }
+#design-panel #design-place-text { min-height: 44px; border-radius: 999px; background: #e8c46d; color: #16130e }
