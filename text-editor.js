@@ -47,9 +47,9 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
       return [id, { label, src: `assets/${dir}${id}.png` }];
     })));
   const images = new Map(), pending = new Set();
-  const storageKey = 'photobooth-design-v1';
+  const storageKey = 'photobooth-design-52x72';
   const limit = 32;
-  const minSize = 12, maxSize = 220, maxSticker = 538;
+  const minSize = 12, maxSize = 360, maxSticker = 878;
   const maxText = 240, maxLines = 8, supportedProject = ['blank', 'chris', 'greenberry'];
   const normalizeText = value => value.replace(/\r\n?/g, '\n').slice(0, maxText).split('\n').slice(0, maxLines).join('\n');
   const boundedNumber = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
