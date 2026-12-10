@@ -5,7 +5,7 @@ Een mobiele photobooth voor de camera, opgeslagen foto's en zelfgemaakte feestfr
 ## Foto maken
 
 1. Open de app via HTTPS en tik op **Camera openen**. Sta cameratoegang toe.
-2. Je ziet het actieve frame over het livebeeld. Zet iedereen binnen het fotovlak en tik op **Maak foto**. De JPG gebruikt dezelfde gecentreerde uitsnede (638 × 969 pixels).
+2. Je ziet het actieve frame over het livebeeld. Zet iedereen binnen het fotovlak en tik op **Maak foto**. De JPG gebruikt dezelfde gecentreerde uitsnede (1040 × 1440 pixels; 52 × 72 mm afdrukgebied (SilverGear 5242)).
 3. Deel of download het resultaat. Printen kan daarna via HeyPhoto.
 
 Kies je een bestaande foto, dan kun je die slepen of met twee vingers inzoomen (100–300%). Dubbelklikken werkt ook op de computer. Met het fotokader in focus verplaats je de foto met pijltjestoetsen en zoom je met **+** en **−**. **Terug naar midden** of **Home** herstelt de oorspronkelijke uitsnede. De JPG gebruikt de gekozen plaatsing.
