@@ -8,13 +8,6 @@
     {
       "id": "chris50",
       "label": "Chris 50",
-      "frame": "chris50/frame.png",
-      "photoWindow": {
-        "x": 44,
-        "y": 282,
-        "width": 952,
-        "height": 868
-      },
       "stickers": [
         {
           "id": "vlaggetjes",
@@ -51,13 +44,6 @@
     {
       "id": "greenberry",
       "label": "Greenberry",
-      "frame": "greenberry/frame.png",
-      "photoWindow": {
-        "x": 44,
-        "y": 223,
-        "width": 952,
-        "height": 868
-      },
       "stickers": [
         {
           "id": "greenberry-beeldmerk",
@@ -114,13 +100,6 @@
     {
       "id": "goedgebekt",
       "label": "Goed Gebekt · Lustrum",
-      "frame": "goedgebekt/lustrum-frame.png",
-      "photoWindow": {
-        "x": 86,
-        "y": 285,
-        "width": 868,
-        "height": 868
-      },
       "stickers": [
         {
           "id": "gg-boeket-kleur",
@@ -455,5 +434,6 @@
     "gg-confetti-links",
     "gg-confetti-rechts",
     "gg-confetti-rand"
-  ]
+  ],
+  "frameMode": "default-or-own"
 }

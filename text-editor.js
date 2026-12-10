@@ -16,7 +16,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     satisfy: { name: 'Satisfy', weight: 400, fallback: 'cursive' },
     calligraphy: { name: 'Lavishly Yours', weight: 400, fallback: 'cursive' },
   };
-  const presets = ['legacy', 'blank', 'chris', 'greenberry', 'goedgebekt', 'custom'];
+  const presets = ['legacy', 'blank', 'custom'];
   const doodleSections = [
     { label: "Lief & feest", entries: { "bolletjesijs": "Bolletjesijs", "waterijsje": "Waterijsje", "strikje": "Strikje", "kadootje": "Kadootje", "lieve-brief": "Lieve brief" } },
     { label: "Hartjes & pijlen", entries: { "dubbelhart": "Dubbel hart", "lief-hart": "Lief hart", "gestikt-hart": "Gestikt hart", "hartpijl": "Hartpijl", "speelse-pijl": "Speelse pijl" } },
@@ -53,7 +53,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
   const storageKey = 'photobooth-design-52x72';
   const limit = 32;
   const minSize = 12, maxSize = 360, maxSticker = 878;
-  const maxText = 240, maxLines = 8, supportedProject = ['blank', 'chris', 'greenberry', 'goedgebekt'];
+  const maxText = 240, maxLines = 8, supportedProject = ['blank'];
   const normalizeText = value => value.replace(/\r\n?/g, '\n').slice(0, maxText).split('\n').slice(0, maxLines).join('\n');
   const boundedNumber = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
   const get = id => document.getElementById(id);
@@ -82,7 +82,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
   let undoSteps = [], undoGroup = null, undoPreset = null;
   let preset = 'legacy', selected = null, editing = false, changeQueued = false, saveTimer = 0;
   let activeSheet = null, activeCategory = 'chris', focusReturn = null, needsMigration = false;
-  let metrics = new Map(), customAvailable = false, goedGebektAvailable = false;
+  let metrics = new Map(), customAvailable = false;
   const loadedFonts = new Set();
 
   function readStoredLayers(rows, migrate = false) {
@@ -108,7 +108,8 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
       if (!saved || ![1, 2].includes(saved.version)) return;
       needsMigration = saved.version === 1;
       if (presets.includes(saved.preset) && saved.preset !== 'custom') preset = saved.preset;
-      for (const key of supportedProject) layers[key] = readStoredLayers(saved.layers?.[key], needsMigration);
+      // Preserve old theme layers in storage, even though themes are no longer selectable.
+      for (const key of ['blank', 'chris', 'greenberry', 'goedgebekt']) layers[key] = readStoredLayers(saved.layers?.[key], needsMigration);
       if (Array.isArray(saved.blankHistory)) {
         const ids = new Set();
         blankHistory = saved.blankHistory.flatMap(item => {
@@ -332,8 +333,8 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     if (source.format === 'photobooth-design' && source.version === 1) rows = source.layers;
     else if (source.format === undefined && [1, 2].includes(source.version) && source.layers && !Array.isArray(source.layers)) {
       // The old preview saved this shape in localStorage. Restore only its selected built-in theme.
-      if (!supportedProject.includes(theme)) {
-        const available = supportedProject.filter(key => Array.isArray(source.layers[key]) && source.layers[key].length);
+      if (!['blank', 'chris', 'greenberry', 'goedgebekt'].includes(theme)) {
+        const available = ['blank', 'chris', 'greenberry', 'goedgebekt'].filter(key => Array.isArray(source.layers[key]) && source.layers[key].length);
         if (available.length !== 1) throw Error('Kies een opgeslagen thema');
         [theme] = available;
       }
@@ -341,7 +342,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
       if (source.version === 1 && Array.isArray(rows))
         rows = rows.filter(row => !row || !untouchedV1(row));
     }
-    if (!supportedProject.includes(theme) || !Array.isArray(rows) || rows.length > limit) throw Error('Ongeldig ontwerp');
+    if (!['blank', 'chris', 'greenberry', 'goedgebekt'].includes(theme) || !Array.isArray(rows) || rows.length > limit) throw Error('Ongeldig ontwerp');
     const seen = new Set();
     const clean = rows.map(row => {
       if (!row || typeof row !== 'object' || Array.isArray(row) || typeof row.id !== 'string' ||
@@ -357,7 +358,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
         return { ...base, text: row.text, font: row.font, color: row.color };
       throw Error('Ongeldige laag');
     });
-    return { preset: theme, layers: clean };
+    return { preset: 'blank', layers: clean };
   }
 
   function applyProject(project) {
@@ -416,7 +417,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     for (const button of sheetButtons) button.disabled = preset === 'legacy' && button.dataset.sheet !== 'frame';
     get('design-save-project').disabled = !supportedProject.includes(preset);
     get('design-save-help').textContent = preset === 'custom'
-      ? 'Van je eigen PNG kun je weer een PNG bewaren. Kies Blanco, Chris 50, Greenberry of Goed Gebekt voor een bewerkbaar bestand.'
+      ? 'Van je eigen PNG kun je weer een PNG bewaren. Maak een blanco ontwerp voor een bewerkbaar bestand.'
       : 'Geen foto nodig. Een bewerkbaar ontwerpbestand kun je later weer openen.';
     get('design-help').textContent = preset === 'legacy' ? 'Kies een kader om te beginnen.'
       : 'Sleep om te verplaatsen. Draai en zoom met twee vingers.';
@@ -467,7 +468,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     else if (editing && restoreFocus) stage.focus({ preventScroll: true });
   }
   function setPreset(next) {
-    if (!presets.includes(next) || (next === 'custom' && !customAvailable) || (next === 'goedgebekt' && !goedGebektAvailable)) return;
+    if (!presets.includes(next) || (next === 'custom' && !customAvailable)) return;
     const changed = preset !== next;
     preset = next;
     syncPresetUi();
@@ -479,13 +480,6 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     drawList();
     showFields();
     change();
-  }
-  function setGoedGebektAvailable(available) {
-    goedGebektAvailable = available;
-    const button = get('design-presets').querySelector('[data-preset=goedgebekt]');
-    button.hidden = !available;
-    button.disabled = !available;
-    syncPresetUi();
   }
   function setCustom() {
     customAvailable = true;
@@ -813,7 +807,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     else loadedFonts.add(key);
   }
 
-  return { paint, setPreset, setCustom, setGoedGebektAvailable, exportProject, validateProject, applyProject,
+  return { paint, setPreset, setCustom, exportProject, validateProject, applyProject,
     hasDesign: theme => Boolean(layers[theme]?.length), get preset() { return preset; }, get editing() { return editing; },
     get ready() {
       return layers[preset].every(row => row.type === 'sticker'

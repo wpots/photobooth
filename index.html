@@ -38,6 +38,8 @@
     .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
     .camera-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px }
     .camera-options button { margin: 0 }
+    .photo-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+    .photo-actions button { margin: 8px 0 }
     .file-input { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
     .file-input:focus-visible + label { outline: 2px solid #fff; outline-offset: 3px }
     details { margin-top: 16px }
@@ -93,20 +95,11 @@
             <button type="button" data-preset="blank">
               <span class="preset-icon blank-icon" aria-hidden="true"></span><span>Blanco</span>
             </button>
-            <button type="button" data-preset="chris">
-              <span class="preset-icon chris-icon" aria-hidden="true"></span><span>Chris 50</span>
-            </button>
-            <button type="button" data-preset="greenberry">
-              <span class="preset-icon greenberry-icon" aria-hidden="true"></span><span>Greenberry</span>
-            </button>
-            <button type="button" data-preset="goedgebekt" hidden disabled>
-              <span class="preset-icon goedgebekt-icon" aria-hidden="true"></span><span>Goed Gebekt</span>
-            </button>
             <button type="button" data-preset="custom" hidden disabled>
               <span class="preset-icon" aria-hidden="true"></span><span>Eigen PNG</span>
             </button>
           </div>
-          <p class="sheet-hint">Kies alleen het kader. Daarna maak je het zelf af.</p>
+          <p class="sheet-hint">Begin blanco of gebruik je eigen PNG. Voeg zelf stickers en tekst toe.</p>
           <details id="design-blank-history" hidden>
             <summary>Eerdere blanco ontwerpen</summary>
             <div id="design-drafts" role="group" aria-label="Eerdere blanco ontwerpen"></div>
@@ -216,21 +209,23 @@
       <input id="camera" class="file-input" type="file" accept="image/*" capture="environment">
       <label class="btn secondary" for="camera">Camera-app zonder live kader</label>
     </div>
-    <button id="share" type="button" disabled>Deel / bewaar foto</button>
-    <button id="save" type="button" class="secondary" disabled>Download foto</button>
+    <div class="photo-actions">
+      <button id="print" type="button" aria-describedby="print-help" disabled>Print</button>
+      <button id="save" type="button" class="secondary" disabled>Bewaar</button>
+      <button id="share" type="button" class="secondary" disabled>Deel</button>
+    </div>
+    <p id="print-help" class="visually-hidden">Kies HeyPhoto in het deelmenu als die beschikbaar is. Anders bewaar je de foto en open je die in HeyPhoto.</p>
     <input id="gallery" class="file-input" type="file" accept="image/*">
     <label class="btn secondary" for="gallery">Kies bestaande foto</label>
     <div class="frame-actions">
       <button id="design-open" type="button" class="secondary">Maak eigen frame</button>
       <button id="design-new" type="button" class="secondary" hidden>Maak nieuw frame</button>
     </div>
-    <details>
-      <summary>Ander feestframe gebruiken</summary>
+    <button id="reset" type="button" class="secondary" hidden>Herstel Chris 50-frame</button>
+    <details id="import-frame">
+      <summary>Eigen PNG gebruiken</summary>
       <input id="custom" class="file-input" type="file" accept="image/png">
       <label class="btn secondary" for="custom">Kies transparante PNG</label>
-      <button id="reset" type="button" class="secondary">Herstel Chris 50-frame</button>
-      <button id="choose-greenberry" type="button" class="secondary">Greenberry</button>
-      <button id="choose-goedgebekt" type="button" class="secondary" hidden disabled>Goed Gebekt · Lustrum</button>
     </details>
   </div>
   <div id="camera-actions" hidden>
@@ -241,7 +236,7 @@
     </div>
   </div>
   <p id="status" role="status"></p>
-  <small>Foto’s blijven op je toestel. Open HeyPhoto om te printen.</small>
+  <small>Foto’s blijven op je toestel. Tik op Print en kies HeyPhoto als die beschikbaar is.</small>
 </main>
 <script src="text-editor.js"></script>
 <script>
@@ -249,7 +244,7 @@ const $ = id => document.getElementById(id);
 const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
 const width = canvas.width, height = canvas.height; // SilverGear 5242: 52 x 72 mm printable area
 const frameArt = $('frame-art'), frameContext = frameArt.getContext('2d');
-const frames = { legacy: null, blank: null, chris: null, greenberry: null, goedgebekt: null, custom: null };
+const frames = { legacy: null, blank: null, custom: null };
 let photo, jpeg, stream, cameraTimer, crop, frameReady = false;
 let paintRequest = 0, exportTimer;
 let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
@@ -274,9 +269,6 @@ function loadImage(url) {
 
 const apertures = {
   blank: { x: 44, y: 285, width: 952, height: 868 },
-  chris: { x: 44, y: 282, width: 952, height: 868 },
-  greenberry: { x: 44, y: 223, width: 952, height: 868 },
-  goedgebekt: { x: 86, y: 285, width: 868, height: 868 },
 };
 const fullAperture = { x: 0, y: 0, width, height };
 const aperture = () => apertures[editor.preset] ?? fullAperture;
@@ -340,7 +332,8 @@ function show() {
   $('take').disabled = !ready || !frameReady || !editor.ready;
   $('design-save-png').disabled = !frameReady || !editor.ready;
   $('flip').disabled = !ready;
-  $('share').disabled = $('save').disabled = !composed || !jpeg;
+  $('print').disabled = $('share').disabled = $('save').disabled = !composed || !jpeg;
+  $('reset').hidden = editor.preset === 'legacy';
 }
 
 function compose(deferExport = false) {
@@ -480,27 +473,15 @@ async function loadFrames() {
   const open = apertures.blank;
   blankContext.clearRect(open.x, open.y, open.width, open.height);
   frames.blank = blank;
-  const loadBase = (key, promise) => promise.then(frame => {
-    frames[key] = frame;
-    if (key === 'legacy' || key === 'goedgebekt') apertures[key] = photoOpening(frame);
-    if (key === 'goedgebekt') {
-      editor.setGoedGebektAvailable(true);
-      $('choose-goedgebekt').hidden = false;
-      $('choose-goedgebekt').disabled = false;
-    }
-    if (editor.preset === key) renderFrame();
-  }).catch(() => {
-    if (key === 'goedgebekt' && editor.preset === key) editor.setPreset('legacy');
-    else if (editor.preset === key) status('Dit kader kon niet worden geladen.');
-  });
-  const tasks = [
-    loadBase('legacy', loadImage('frame.png?v=1040x1440').catch(() => loadImage('frame.svg'))),
-    loadBase('chris', loadImage('assets/chris50/frame.png')),
-    loadBase('greenberry', loadImage('assets/greenberry/frame.png')),
-    loadBase('goedgebekt', loadImage('assets/goedgebekt/lustrum-frame.png')),
-  ];
   renderFrame();
-  await Promise.all(tasks);
+  try {
+    const frame = await loadImage('frame.png?v=1040x1440').catch(() => loadImage('frame.svg'));
+    frames.legacy = frame;
+    apertures.legacy = photoOpening(frame);
+    if (editor.preset === 'legacy') renderFrame();
+  } catch {
+    if (editor.preset === 'legacy') status('Het standaardkader kon niet worden geladen.');
+  }
 }
 
 async function setCustomFrame(file) {
@@ -614,12 +595,10 @@ $('custom').onchange = event => {
   if (file) void setCustomFrame(file);
 };
 $('reset').onclick = () => { frameVersion++; editor.setPreset('legacy'); renderFrame(); };
-$('choose-greenberry').onclick = () => { frameVersion++; editor.setPreset('greenberry'); renderFrame(); };
-$('choose-goedgebekt').onclick = () => { if (frames.goedgebekt) { frameVersion++; editor.setPreset('goedgebekt'); renderFrame(); } };
 void loadFrames();
 
 const designStatus = message => { $('design-file-status').textContent = message; };
-const frameStem = () => ({ legacy: 'chris50', blank: 'blanco', chris: 'chris50', greenberry: 'greenberry', goedgebekt: 'goedgebekt', custom: 'eigen' })[editor.preset];
+const frameStem = () => ({ legacy: 'chris50', blank: 'blanco', custom: 'eigen' })[editor.preset];
 
 async function offerDesignFile(file, message) {
   // Mobile Safari can offer a Files destination in its native share sheet.
@@ -664,8 +643,7 @@ $('design-project-file').onchange = async event => {
   try {
     if (file.size > 64 * 1024) throw Error('Bestand te groot');
     const project = editor.validateProject(JSON.parse(await file.text()));
-    if (project.preset === 'goedgebekt' && !frames.goedgebekt) throw Error('Goed Gebekt-kader ontbreekt');
-    const theme = { blank: 'Blanco', chris: 'Chris 50', greenberry: 'Greenberry', goedgebekt: 'Goed Gebekt' }[project.preset];
+    const theme = 'eigen blanco';
     if (editor.hasDesign(project.preset) && !window.confirm(`Dit vervangt alleen je ${theme}-ontwerp. Je andere ontwerpen blijven staan. Doorgaan?`)) {
       designStatus('Je ontwerp is niet gewijzigd.');
       return;
@@ -677,7 +655,7 @@ $('design-project-file').onchange = async event => {
   }
 };
 
-const name = () => ({ legacy: 'Chris50', blank: 'Photobooth', chris: 'Chris50', greenberry: 'Greenberry', goedgebekt: 'GoedGebekt', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
+const name = () => ({ legacy: 'Chris50', blank: 'Photobooth', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
 function download() {
   if (!jpeg) return;
   const url = URL.createObjectURL(jpeg), link = document.createElement('a');
@@ -687,6 +665,21 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 $('save').onclick = download;
+$('print').onclick = async () => {
+  if (!jpeg) return;
+  const file = new File([jpeg], name(), { type: 'image/jpeg' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      status('Kies HeyPhoto in het deelmenu, of bewaar de foto en open hem in HeyPhoto.');
+      await navigator.share({ files: [file] });
+      return;
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+  }
+  download();
+  status('Open de bewaarde foto in HeyPhoto om te printen.');
+};
 $('share').onclick = async () => {
   if (!jpeg) return;
   const file = new File([jpeg], name(), { type: 'image/jpeg' });
