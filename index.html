@@ -117,6 +117,8 @@
           <div id="design-categories" class="category-scroll" role="group" aria-label="Stickercategorieën">
             <button type="button" data-category="chris">Chris 50</button>
             <button type="button" data-category="greenberry">Greenberry</button>
+            <button type="button" data-category="goedgebekt">Goed Gebekt</button>
+            <button type="button" data-category="gg-glam">GG Party Glam</button>
             <button type="button" data-category="doodles">Doodles</button>
             <button type="button" data-category="silver">Zilver &amp; wit</button>
             <button type="button" data-category="gold">Goud &amp; zwart</button>
@@ -162,6 +164,7 @@
             <option value="disco">Monoton · Disco</option>
             <option value="bodoni">Bodoni Moda · Couture</option>
             <option value="cormorant">Cormorant Garamond · Klassiek chic</option>
+            <option value="satisfy">Satisfy · Goed Gebekt</option>
             <option value="calligraphy">Lavishly Yours · Fijne kalligrafie</option>
           </select>
               </div>
@@ -227,7 +230,7 @@
       <label class="btn secondary" for="custom">Kies transparante PNG</label>
       <button id="reset" type="button" class="secondary">Herstel Chris 50-frame</button>
       <button id="choose-greenberry" type="button" class="secondary">Greenberry</button>
-      <button id="choose-goedgebekt" type="button" class="secondary" hidden disabled>Goed Gebekt · Lustrum</button>
+      <button id="choose-goedgebekt" type="button" class="secondary" hidden disabled>Goed Gebekt · Feestframe</button>
     </details>
   </div>
   <div id="camera-actions" hidden>
@@ -494,7 +497,7 @@ async function loadFrames() {
     loadBase('legacy', loadImage('frame.png?v=1040x1440').catch(() => loadImage('frame.svg'))),
     loadBase('chris', loadImage('assets/chris50/frame.png')),
     loadBase('greenberry', loadImage('assets/greenberry/frame.png')),
-    loadBase('goedgebekt', loadImage('assets/goedgebekt/lustrum-frame.png')),
+    loadBase('goedgebekt', loadImage('assets/goedgebekt/lustrum-frame.png').catch(() => loadImage('assets/goedgebekt/bollenparty.svg'))),
   ];
   renderFrame();
   await Promise.all(tasks);

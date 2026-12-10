@@ -121,7 +121,89 @@
         "width": 868,
         "height": 868
       },
-      "stickers": []
+      "stickers": [
+        {
+          "id": "gg-bollengordijn",
+          "label": "Bollengordijn breed",
+          "src": "goedgebekt/stickers/gg-bollengordijn.svg"
+        },
+        {
+          "id": "gg-gordijn-links",
+          "label": "Bollengordijn links",
+          "src": "goedgebekt/stickers/gg-gordijn-links.svg"
+        },
+        {
+          "id": "gg-gordijn-rechts",
+          "label": "Bollengordijn rechts",
+          "src": "goedgebekt/stickers/gg-gordijn-rechts.svg"
+        },
+        {
+          "id": "gg-confetti-regen",
+          "label": "Confettiregen",
+          "src": "goedgebekt/stickers/gg-confetti-regen.svg"
+        },
+        {
+          "id": "gg-confetti-explosie",
+          "label": "Confetti-explosie",
+          "src": "goedgebekt/stickers/gg-confetti-explosie.svg"
+        },
+        {
+          "id": "gg-confetti-links",
+          "label": "Confetti linkerhoek",
+          "src": "goedgebekt/stickers/gg-confetti-links.svg"
+        },
+        {
+          "id": "gg-confetti-rechts",
+          "label": "Confetti rechterhoek",
+          "src": "goedgebekt/stickers/gg-confetti-rechts.svg"
+        },
+        {
+          "id": "gg-confetti-rand",
+          "label": "Confettirand",
+          "src": "goedgebekt/stickers/gg-confetti-rand.svg"
+        },
+        {
+          "id": "gg-boeket-kleur",
+          "label": "Bollenboeket full colour",
+          "src": "goedgebekt/stickers/gg-boeket-kleur.svg"
+        },
+        {
+          "id": "gg-boeket-roze",
+          "label": "Bollenboeket roze",
+          "src": "goedgebekt/stickers/gg-boeket-roze.svg"
+        },
+        {
+          "id": "gg-boeket-groen",
+          "label": "Bollenboeket groen",
+          "src": "goedgebekt/stickers/gg-boeket-groen.svg"
+        },
+        {
+          "id": "gg-equalizer-kleur",
+          "label": "Equalizer full colour",
+          "src": "goedgebekt/stickers/gg-equalizer-kleur.svg"
+        },
+        {
+          "id": "gg-equalizer-fuchsia",
+          "label": "Equalizer fuchsia",
+          "src": "goedgebekt/stickers/gg-equalizer-fuchsia.svg"
+        },
+        {
+          "id": "gg-equalizer-mint",
+          "label": "Equalizer mint & limoen",
+          "src": "goedgebekt/stickers/gg-equalizer-mint.svg"
+        },
+        {
+          "id": "gg-spreekballon-fuchsia",
+          "label": "Spreekballon fuchsia",
+          "src": "goedgebekt/stickers/gg-spreekballon-fuchsia.svg"
+        },
+        {
+          "id": "gg-spreekballon-paars",
+          "label": "Spreekballon donkerpaars",
+          "src": "goedgebekt/stickers/gg-spreekballon-paars.svg"
+        }
+      ],
+      "fallbackFrame": "goedgebekt/bollenparty.svg"
     }
   ],
   "sharedStickers": [
@@ -387,5 +469,22 @@
       "width": 955,
       "height": 992
     }
-  }
+  },
+  "glamStickers": [
+    {
+      "id": "gg-spreekballon-goud",
+      "label": "Spreekballon champagnegoud",
+      "src": "goedgebekt/stickers/gg-spreekballon-goud.svg"
+    },
+    {
+      "id": "gg-spreekballon-parel",
+      "label": "Spreekballon parelmoer",
+      "src": "goedgebekt/stickers/gg-spreekballon-parel.svg"
+    },
+    {
+      "id": "gg-gouden-plaat",
+      "label": "Gouden vinylplaat",
+      "src": "goedgebekt/stickers/gg-gouden-plaat.svg"
+    }
+  ]
 }

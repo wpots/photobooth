@@ -13,6 +13,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     disco: { name: 'Monoton', weight: 400, fallback: 'sans-serif' },
     bodoni: { name: 'Bodoni Moda', weight: 600, fallback: 'serif' },
     cormorant: { name: 'Cormorant Garamond', weight: 600, style: 'italic', fallback: 'serif' },
+    satisfy: { name: 'Satisfy', weight: 400, fallback: 'cursive' },
     calligraphy: { name: 'Lavishly Yours', weight: 400, fallback: 'cursive' },
   };
   const presets = ['legacy', 'blank', 'chris', 'greenberry', 'goedgebekt', 'custom'];
@@ -35,16 +36,18 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
       parelmoerhart: 'Parelmoerhart', spiegelbes: 'Spiegelbes', zilverlint: 'Zilverlint', zilverster: 'Zilverster',
       'disco-glinsters': 'Disco-glinsters',
     } },
+    goedgebekt: { prefix: 'goedgebekt/stickers/', ext: 'svg', entries: {"gg-bollengordijn":"Bollengordijn breed","gg-gordijn-links":"Bollengordijn links","gg-gordijn-rechts":"Bollengordijn rechts","gg-confetti-regen":"Confettiregen","gg-confetti-explosie":"Confetti-explosie","gg-confetti-links":"Confetti linkerhoek","gg-confetti-rechts":"Confetti rechterhoek","gg-confetti-rand":"Confettirand","gg-boeket-kleur":"Bollenboeket full colour","gg-boeket-roze":"Bollenboeket roze","gg-boeket-groen":"Bollenboeket groen","gg-equalizer-kleur":"Equalizer full colour","gg-equalizer-fuchsia":"Equalizer fuchsia","gg-equalizer-mint":"Equalizer mint & limoen","gg-spreekballon-fuchsia":"Spreekballon fuchsia","gg-spreekballon-paars":"Spreekballon donkerpaars"} },
+    'gg-glam': { prefix: 'goedgebekt/stickers/', ext: 'svg', entries: {"gg-spreekballon-goud":"Spreekballon champagnegoud","gg-spreekballon-parel":"Spreekballon parelmoer","gg-gouden-plaat":"Gouden vinylplaat"} },
     doodles: { prefix: 'doodles/', entries: Object.assign({}, ...doodleSections.map(section => section.entries)) },
     silver: { prefix: 'zilver/', entries: {
       sterrenregen: 'Sterrenregen', lichtgordijn: 'Lichtgordijn', vonkenster: 'Vonkenster', parelslinger: 'Parelslinger',
     } },
     gold: { prefix: 'champagne-goud/', entries: { "champagnestrik": "Champagnestrik", "discohart": "Discohart", "gouden-lichtflitsen": "Gouden lichtflitsen", "foliesnippers": "Foliesnippers", ...previousGold } },
   };
-  const stickerCatalog = Object.fromEntries(Object.values(stickerSets).flatMap(({ prefix, entries }) =>
+  const stickerCatalog = Object.fromEntries(Object.values(stickerSets).flatMap(({ prefix, entries, ext = 'png' }) =>
     Object.entries(entries).map(([id, label]) => {
       const dir = prefix === 'champagne-goud/' && Object.hasOwn(previousGold, id) ? 'goud/' : prefix;
-      return [id, { label, src: `assets/${dir}${id}.png` }];
+      return [id, { label, src: `assets/${dir}${id}.${ext}` }];
     })));
   const images = new Map(), pending = new Set();
   const storageKey = 'photobooth-design-52x72';
