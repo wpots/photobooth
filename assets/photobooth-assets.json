@@ -1,8 +1,8 @@
 {
   "version": 1,
   "canvas": {
-    "width": 638,
-    "height": 969
+    "width": 1040,
+    "height": 1440
   },
   "themes": [
     {
@@ -10,10 +10,10 @@
       "label": "Chris 50",
       "frame": "chris50/frame.png",
       "photoWindow": {
-        "x": 27,
-        "y": 190,
-        "width": 584,
-        "height": 584
+        "x": 44,
+        "y": 282,
+        "width": 952,
+        "height": 868
       },
       "stickers": [
         {
@@ -53,10 +53,10 @@
       "label": "Greenberry",
       "frame": "greenberry/frame.png",
       "photoWindow": {
-        "x": 27,
-        "y": 150,
-        "width": 584,
-        "height": 584
+        "x": 44,
+        "y": 223,
+        "width": 952,
+        "height": 868
       },
       "stickers": [
         {
@@ -110,6 +110,18 @@
           "src": "greenberry/stickers/disco-glinsters.png"
         }
       ]
+    },
+    {
+      "id": "goedgebekt",
+      "label": "Goed Gebekt · Lustrum",
+      "frame": "goedgebekt/lustrum-frame.png",
+      "photoWindow": {
+        "x": 86,
+        "y": 285,
+        "width": 868,
+        "height": 868
+      },
+      "stickers": []
     }
   ],
   "sharedStickers": [
@@ -359,10 +371,21 @@
     "label": "Blanco",
     "color": "#ffffff",
     "photoWindow": {
-      "x": 27,
-      "y": 192,
-      "width": 584,
-      "height": 584
+      "x": 44,
+      "y": 285,
+      "width": 952,
+      "height": 868
+    }
+  },
+  "defaultFrame": {
+    "id": "legacy",
+    "label": "Chris 50",
+    "src": "../frame.png",
+    "photoWindow": {
+      "x": 40,
+      "y": 223,
+      "width": 955,
+      "height": 992
     }
   }
 }

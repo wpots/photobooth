@@ -99,6 +99,9 @@
             <button type="button" data-preset="greenberry">
               <span class="preset-icon greenberry-icon" aria-hidden="true"></span><span>Greenberry</span>
             </button>
+            <button type="button" data-preset="goedgebekt" hidden disabled>
+              <span class="preset-icon goedgebekt-icon" aria-hidden="true"></span><span>Goed Gebekt</span>
+            </button>
             <button type="button" data-preset="custom" hidden disabled>
               <span class="preset-icon" aria-hidden="true"></span><span>Eigen PNG</span>
             </button>
@@ -223,6 +226,8 @@
       <input id="custom" class="file-input" type="file" accept="image/png">
       <label class="btn secondary" for="custom">Kies transparante PNG</label>
       <button id="reset" type="button" class="secondary">Herstel Chris 50-frame</button>
+      <button id="choose-greenberry" type="button" class="secondary">Greenberry</button>
+      <button id="choose-goedgebekt" type="button" class="secondary" hidden disabled>Goed Gebekt · Lustrum</button>
     </details>
   </div>
   <div id="camera-actions" hidden>
@@ -241,7 +246,7 @@ const $ = id => document.getElementById(id);
 const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
 const width = canvas.width, height = canvas.height; // SilverGear 5242: 52 x 72 mm printable area
 const frameArt = $('frame-art'), frameContext = frameArt.getContext('2d');
-const frames = { legacy: null, blank: null, chris: null, greenberry: null, custom: null };
+const frames = { legacy: null, blank: null, chris: null, greenberry: null, goedgebekt: null, custom: null };
 let photo, jpeg, stream, cameraTimer, crop, frameReady = false;
 let paintRequest = 0, exportTimer;
 let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
@@ -268,9 +273,38 @@ const apertures = {
   blank: { x: 44, y: 285, width: 952, height: 868 },
   chris: { x: 44, y: 282, width: 952, height: 868 },
   greenberry: { x: 44, y: 223, width: 952, height: 868 },
+  goedgebekt: { x: 86, y: 285, width: 868, height: 868 },
 };
 const fullAperture = { x: 0, y: 0, width, height };
 const aperture = () => apertures[editor.preset] ?? fullAperture;
+
+// Measure the actual transparent opening instead of assuming the old full-frame crop.
+function photoOpening(image) {
+  const sample = document.createElement('canvas');
+  sample.width = width; sample.height = height;
+  const context = sample.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const first = Math.floor(height / 2) * width + Math.floor(width / 2);
+  if (pixels[first * 4 + 3] >= 128) return fullAperture;
+  const seen = new Uint8Array(width * height), queue = new Int32Array(width * height);
+  let head = 0, tail = 0, minX = width, minY = height, maxX = 0, maxY = 0;
+  function visit(i) {
+    if (seen[i] || pixels[i * 4 + 3] >= 128) return;
+    seen[i] = 1; queue[tail++] = i;
+  }
+  visit(first);
+  while (head < tail) {
+    const i = queue[head++], x = i % width, y = Math.floor(i / width);
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    if (x > 0) visit(i - 1); if (x + 1 < width) visit(i + 1);
+    if (y > 0) visit(i - width); if (y + 1 < height) visit(i + width);
+  }
+  // Expand slightly to cover anti-aliased edges without leaving black slivers.
+  const x = Math.max(0, minX - 2), y = Math.max(0, minY - 2);
+  return { x, y, width: Math.min(width, maxX + 3) - x, height: Math.min(height, maxY + 3) - y };
+}
 
 function coverGeometry(sourceWidth, sourceHeight, zoom, area) {
   const scale = Math.max(area.width / sourceWidth, area.height / sourceHeight) * zoom;
@@ -445,12 +479,22 @@ async function loadFrames() {
   frames.blank = blank;
   const loadBase = (key, promise) => promise.then(frame => {
     frames[key] = frame;
+    if (key === 'legacy' || key === 'goedgebekt') apertures[key] = photoOpening(frame);
+    if (key === 'goedgebekt') {
+      editor.setGoedGebektAvailable(true);
+      $('choose-goedgebekt').hidden = false;
+      $('choose-goedgebekt').disabled = false;
+    }
     if (editor.preset === key) renderFrame();
-  }).catch(() => { if (editor.preset === key) status('Dit kader kon niet worden geladen.'); });
+  }).catch(() => {
+    if (key === 'goedgebekt' && editor.preset === key) editor.setPreset('legacy');
+    else if (editor.preset === key) status('Dit kader kon niet worden geladen.');
+  });
   const tasks = [
-    loadBase('legacy', loadImage('frame.png').catch(() => loadImage('frame.svg'))),
+    loadBase('legacy', loadImage('frame.png?v=1040x1440').catch(() => loadImage('frame.svg'))),
     loadBase('chris', loadImage('assets/chris50/frame.png')),
     loadBase('greenberry', loadImage('assets/greenberry/frame.png')),
+    loadBase('goedgebekt', loadImage('assets/goedgebekt/lustrum-frame.png')),
   ];
   renderFrame();
   await Promise.all(tasks);
@@ -463,6 +507,7 @@ async function setCustomFrame(file) {
     const candidate = await loadImage(url);
     if (stamp !== frameVersion) return;
     frames.custom = candidate;
+    apertures.custom = photoOpening(candidate);
     editor.setCustom();
     renderFrame();
   } catch {
@@ -566,10 +611,12 @@ $('custom').onchange = event => {
   if (file) void setCustomFrame(file);
 };
 $('reset').onclick = () => { frameVersion++; editor.setPreset('legacy'); renderFrame(); };
+$('choose-greenberry').onclick = () => { frameVersion++; editor.setPreset('greenberry'); renderFrame(); };
+$('choose-goedgebekt').onclick = () => { if (frames.goedgebekt) { frameVersion++; editor.setPreset('goedgebekt'); renderFrame(); } };
 void loadFrames();
 
 const designStatus = message => { $('design-file-status').textContent = message; };
-const frameStem = () => ({ legacy: 'chris50', blank: 'blanco', chris: 'chris50', greenberry: 'greenberry', custom: 'eigen' })[editor.preset];
+const frameStem = () => ({ legacy: 'chris50', blank: 'blanco', chris: 'chris50', greenberry: 'greenberry', goedgebekt: 'goedgebekt', custom: 'eigen' })[editor.preset];
 
 async function offerDesignFile(file, message) {
   // Mobile Safari can offer a Files destination in its native share sheet.
@@ -614,7 +661,8 @@ $('design-project-file').onchange = async event => {
   try {
     if (file.size > 64 * 1024) throw Error('Bestand te groot');
     const project = editor.validateProject(JSON.parse(await file.text()));
-    const theme = { blank: 'Blanco', chris: 'Chris 50', greenberry: 'Greenberry' }[project.preset];
+    if (project.preset === 'goedgebekt' && !frames.goedgebekt) throw Error('Goed Gebekt-kader ontbreekt');
+    const theme = { blank: 'Blanco', chris: 'Chris 50', greenberry: 'Greenberry', goedgebekt: 'Goed Gebekt' }[project.preset];
     if (editor.hasDesign(project.preset) && !window.confirm(`Dit vervangt alleen je ${theme}-ontwerp. Je andere ontwerpen blijven staan. Doorgaan?`)) {
       designStatus('Je ontwerp is niet gewijzigd.');
       return;
@@ -626,7 +674,7 @@ $('design-project-file').onchange = async event => {
   }
 };
 
-const name = () => ({ legacy: 'Chris50', blank: 'Photobooth', chris: 'Chris50', greenberry: 'Greenberry', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
+const name = () => ({ legacy: 'Chris50', blank: 'Photobooth', chris: 'Chris50', greenberry: 'Greenberry', goedgebekt: 'GoedGebekt', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
 function download() {
   if (!jpeg) return;
   const url = URL.createObjectURL(jpeg), link = document.createElement('a');

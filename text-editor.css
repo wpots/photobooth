@@ -55,6 +55,7 @@
 #design-panel .preset-grid button { display: grid; place-items: center; gap: 7px; padding-block: 9px }
 .preset-icon { display: block; width: 29px; height: 29px; border: 3px solid #bca47a; border-radius: 3px; background: #121212 }
 .preset-icon.greenberry-icon { border-color: #bfb9c9 }
+.preset-icon.goedgebekt-icon { border-color: #e72a79; background: #fff }
 .preset-icon.blank-icon { border-color: #fff }
 .category-scroll, .design-layers {
   display: flex; flex-wrap: nowrap; gap: 5px; overflow-x: auto; overscroll-behavior-x: contain;
