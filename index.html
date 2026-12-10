@@ -230,7 +230,7 @@
       <label class="btn secondary" for="custom">Kies transparante PNG</label>
       <button id="reset" type="button" class="secondary">Herstel Chris 50-frame</button>
       <button id="choose-greenberry" type="button" class="secondary">Greenberry</button>
-      <button id="choose-goedgebekt" type="button" class="secondary" hidden disabled>Goed Gebekt · Feestframe</button>
+      <button id="choose-goedgebekt" type="button" class="secondary" hidden disabled>Goed Gebekt · Lustrum</button>
     </details>
   </div>
   <div id="camera-actions" hidden>
@@ -497,7 +497,7 @@ async function loadFrames() {
     loadBase('legacy', loadImage('frame.png?v=1040x1440').catch(() => loadImage('frame.svg'))),
     loadBase('chris', loadImage('assets/chris50/frame.png')),
     loadBase('greenberry', loadImage('assets/greenberry/frame.png')),
-    loadBase('goedgebekt', loadImage('assets/goedgebekt/lustrum-frame.png').catch(() => loadImage('assets/goedgebekt/bollenparty.svg'))),
+    loadBase('goedgebekt', loadImage('assets/goedgebekt/lustrum-frame.png')),
   ];
   renderFrame();
   await Promise.all(tasks);

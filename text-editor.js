@@ -254,7 +254,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
         heading.textContent = label;
         return [heading, ...Object.entries(entries).map(option)];
       }));
-    } else choices.replaceChildren(...Object.entries(set.entries).map(option));
+    } else choices.replaceChildren(...Object.entries(set.entries).filter(([id]) => !["gg-bollengordijn","gg-gordijn-links","gg-gordijn-rechts","gg-confetti-regen","gg-confetti-explosie","gg-confetti-links","gg-confetti-rechts","gg-confetti-rand"].includes(id)).map(option));
     stickerScroll.scrollTop = 0;
     requestAnimationFrame(updateStickerScroll);
   }

@@ -123,46 +123,6 @@
       },
       "stickers": [
         {
-          "id": "gg-bollengordijn",
-          "label": "Bollengordijn breed",
-          "src": "goedgebekt/stickers/gg-bollengordijn.svg"
-        },
-        {
-          "id": "gg-gordijn-links",
-          "label": "Bollengordijn links",
-          "src": "goedgebekt/stickers/gg-gordijn-links.svg"
-        },
-        {
-          "id": "gg-gordijn-rechts",
-          "label": "Bollengordijn rechts",
-          "src": "goedgebekt/stickers/gg-gordijn-rechts.svg"
-        },
-        {
-          "id": "gg-confetti-regen",
-          "label": "Confettiregen",
-          "src": "goedgebekt/stickers/gg-confetti-regen.svg"
-        },
-        {
-          "id": "gg-confetti-explosie",
-          "label": "Confetti-explosie",
-          "src": "goedgebekt/stickers/gg-confetti-explosie.svg"
-        },
-        {
-          "id": "gg-confetti-links",
-          "label": "Confetti linkerhoek",
-          "src": "goedgebekt/stickers/gg-confetti-links.svg"
-        },
-        {
-          "id": "gg-confetti-rechts",
-          "label": "Confetti rechterhoek",
-          "src": "goedgebekt/stickers/gg-confetti-rechts.svg"
-        },
-        {
-          "id": "gg-confetti-rand",
-          "label": "Confettirand",
-          "src": "goedgebekt/stickers/gg-confetti-rand.svg"
-        },
-        {
           "id": "gg-boeket-kleur",
           "label": "Bollenboeket full colour",
           "src": "goedgebekt/stickers/gg-boeket-kleur.svg"
@@ -202,8 +162,7 @@
           "label": "Spreekballon donkerpaars",
           "src": "goedgebekt/stickers/gg-spreekballon-paars.svg"
         }
-      ],
-      "fallbackFrame": "goedgebekt/bollenparty.svg"
+      ]
     }
   ],
   "sharedStickers": [
@@ -486,5 +445,15 @@
       "label": "Gouden vinylplaat",
       "src": "goedgebekt/stickers/gg-gouden-plaat.svg"
     }
+  ],
+  "reviewExcludedStickers": [
+    "gg-bollengordijn",
+    "gg-gordijn-links",
+    "gg-gordijn-rechts",
+    "gg-confetti-regen",
+    "gg-confetti-explosie",
+    "gg-confetti-links",
+    "gg-confetti-rechts",
+    "gg-confetti-rand"
   ]
 }
