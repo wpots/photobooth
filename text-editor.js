@@ -13,9 +13,10 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     disco: { name: 'Monoton', weight: 400, fallback: 'sans-serif' },
     bodoni: { name: 'Bodoni Moda', weight: 600, fallback: 'serif' },
     cormorant: { name: 'Cormorant Garamond', weight: 600, style: 'italic', fallback: 'serif' },
+    satisfy: { name: 'Satisfy', weight: 400, fallback: 'cursive' },
     calligraphy: { name: 'Lavishly Yours', weight: 400, fallback: 'cursive' },
   };
-  const presets = ['legacy', 'blank', 'chris', 'greenberry', 'custom'];
+  const presets = ['legacy', 'blank', 'custom'];
   const doodleSections = [
     { label: "Lief & feest", entries: { "bolletjesijs": "Bolletjesijs", "waterijsje": "Waterijsje", "strikje": "Strikje", "kadootje": "Kadootje", "lieve-brief": "Lieve brief" } },
     { label: "Hartjes & pijlen", entries: { "dubbelhart": "Dubbel hart", "lief-hart": "Lief hart", "gestikt-hart": "Gestikt hart", "hartpijl": "Hartpijl", "speelse-pijl": "Speelse pijl" } },
@@ -35,22 +36,23 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
       parelmoerhart: 'Parelmoerhart', spiegelbes: 'Spiegelbes', zilverlint: 'Zilverlint', zilverster: 'Zilverster',
       'disco-glinsters': 'Disco-glinsters',
     } },
+    goedgebekt: { prefix: 'goedgebekt/stickers/', ext: 'svg', entries: {"gg-bollengordijn":"Bollengordijn breed","gg-gordijn-links":"Bollengordijn links","gg-gordijn-rechts":"Bollengordijn rechts","gg-confetti-regen":"Confettiregen","gg-confetti-explosie":"Confetti-explosie","gg-confetti-links":"Confetti linkerhoek","gg-confetti-rechts":"Confetti rechterhoek","gg-confetti-rand":"Confettirand","gg-boeket-kleur":"Bollenboeket full colour","gg-boeket-roze":"Bollenboeket roze","gg-boeket-groen":"Bollenboeket groen","gg-equalizer-kleur":"Equalizer full colour","gg-equalizer-fuchsia":"Equalizer fuchsia","gg-equalizer-mint":"Equalizer mint & limoen","gg-spreekballon-fuchsia":"Spreekballon fuchsia","gg-spreekballon-paars":"Spreekballon donkerpaars","gg-spreekballon-goud":"Spreekballon champagnegoud","gg-spreekballon-parel":"Spreekballon parelmoer","gg-gouden-plaat":"Gouden vinylplaat","gg-gordijn-schets":"Bollengordijn (originele schets)","gg-bollenslinger-schets":"Bollenslinger","gg-bollenparty-slinger":"Bollenparty dubbele slinger","gg-noot-roze":"Muzieknoot doodle roze","gg-noot-paars":"Muzieknoot doodle paars","gg-noot-wit":"Muzieknoot doodle wit","gg-noten-duo":"Twee muzieknootjes doodle"} },
     doodles: { prefix: 'doodles/', entries: Object.assign({}, ...doodleSections.map(section => section.entries)) },
     silver: { prefix: 'zilver/', entries: {
       sterrenregen: 'Sterrenregen', lichtgordijn: 'Lichtgordijn', vonkenster: 'Vonkenster', parelslinger: 'Parelslinger',
     } },
     gold: { prefix: 'champagne-goud/', entries: { "champagnestrik": "Champagnestrik", "discohart": "Discohart", "gouden-lichtflitsen": "Gouden lichtflitsen", "foliesnippers": "Foliesnippers", ...previousGold } },
   };
-  const stickerCatalog = Object.fromEntries(Object.values(stickerSets).flatMap(({ prefix, entries }) =>
+  const stickerCatalog = Object.fromEntries(Object.values(stickerSets).flatMap(({ prefix, entries, ext = 'png' }) =>
     Object.entries(entries).map(([id, label]) => {
       const dir = prefix === 'champagne-goud/' && Object.hasOwn(previousGold, id) ? 'goud/' : prefix;
-      return [id, { label, src: `assets/${dir}${id}.png` }];
+      return [id, { label, src: `assets/${dir}${id}.${ext}` }];
     })));
   const images = new Map(), pending = new Set();
-  const storageKey = 'photobooth-design-v1';
+  const storageKey = 'photobooth-design-52x72';
   const limit = 32;
-  const minSize = 12, maxSize = 220, maxSticker = 538;
-  const maxText = 240, maxLines = 8, supportedProject = ['blank', 'chris', 'greenberry'];
+  const minSize = 12, maxSize = 360, maxSticker = 878;
+  const maxText = 240, maxLines = 8, supportedProject = ['blank'];
   const normalizeText = value => value.replace(/\r\n?/g, '\n').slice(0, maxText).split('\n').slice(0, maxLines).join('\n');
   const boundedNumber = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
   const get = id => document.getElementById(id);
@@ -73,7 +75,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
   const untouchedV1 = row => Object.hasOwn(builtInV1, row.id) && row.type !== 'sticker' &&
     Object.entries(builtInV1[row.id]).every(([key, value]) => typeof value === 'number'
       ? Number.isFinite(row[key]) && Math.abs(row[key] - value) < 1e-8 : row[key] === value);
-  let layers = { legacy: [], blank: [], chris: [], greenberry: [], custom: [] };
+  let layers = { legacy: [], blank: [], chris: [], greenberry: [], goedgebekt: [], custom: [] };
   let blankHistory = [];
   const undoDepth = 30;
   let undoSteps = [], undoGroup = null, undoPreset = null;
@@ -105,7 +107,8 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
       if (!saved || ![1, 2].includes(saved.version)) return;
       needsMigration = saved.version === 1;
       if (presets.includes(saved.preset) && saved.preset !== 'custom') preset = saved.preset;
-      for (const key of supportedProject) layers[key] = readStoredLayers(saved.layers?.[key], needsMigration);
+      // Preserve old theme layers in storage, even though themes are no longer selectable.
+      for (const key of ['blank', 'chris', 'greenberry', 'goedgebekt']) layers[key] = readStoredLayers(saved.layers?.[key], needsMigration);
       if (Array.isArray(saved.blankHistory)) {
         const ids = new Set();
         blankHistory = saved.blankHistory.flatMap(item => {
@@ -123,9 +126,9 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     clearTimeout(saveTimer);
     try {
       const activePreset = active === 'custom' ? 'legacy' : active;
-      const { chris, greenberry } = layers;
+      const { chris, greenberry, goedgebekt } = layers;
       localStorage.setItem(storageKey, JSON.stringify({
-        version: 2, preset: activePreset, layers: { chris, greenberry, blank }, blankHistory: history,
+        version: 2, preset: activePreset, layers: { chris, greenberry, goedgebekt, blank }, blankHistory: history,
       }));
       return true;
     } catch { return false; }
@@ -251,7 +254,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
         heading.textContent = label;
         return [heading, ...Object.entries(entries).map(option)];
       }));
-    } else choices.replaceChildren(...Object.entries(set.entries).map(option));
+    } else choices.replaceChildren(...Object.entries(set.entries).filter(([id]) => !["gg-bollengordijn","gg-gordijn-links","gg-gordijn-rechts","gg-confetti-regen","gg-confetti-explosie","gg-confetti-links","gg-confetti-rechts","gg-confetti-rand"].includes(id)).map(option));
     stickerScroll.scrollTop = 0;
     requestAnimationFrame(updateStickerScroll);
   }
@@ -329,8 +332,8 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     if (source.format === 'photobooth-design' && source.version === 1) rows = source.layers;
     else if (source.format === undefined && [1, 2].includes(source.version) && source.layers && !Array.isArray(source.layers)) {
       // The old preview saved this shape in localStorage. Restore only its selected built-in theme.
-      if (!supportedProject.includes(theme)) {
-        const available = supportedProject.filter(key => Array.isArray(source.layers[key]) && source.layers[key].length);
+      if (!['blank', 'chris', 'greenberry', 'goedgebekt'].includes(theme)) {
+        const available = ['blank', 'chris', 'greenberry', 'goedgebekt'].filter(key => Array.isArray(source.layers[key]) && source.layers[key].length);
         if (available.length !== 1) throw Error('Kies een opgeslagen thema');
         [theme] = available;
       }
@@ -338,7 +341,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
       if (source.version === 1 && Array.isArray(rows))
         rows = rows.filter(row => !row || !untouchedV1(row));
     }
-    if (!supportedProject.includes(theme) || !Array.isArray(rows) || rows.length > limit) throw Error('Ongeldig ontwerp');
+    if (!['blank', 'chris', 'greenberry', 'goedgebekt'].includes(theme) || !Array.isArray(rows) || rows.length > limit) throw Error('Ongeldig ontwerp');
     const seen = new Set();
     const clean = rows.map(row => {
       if (!row || typeof row !== 'object' || Array.isArray(row) || typeof row.id !== 'string' ||
@@ -354,7 +357,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
         return { ...base, text: row.text, font: row.font, color: row.color };
       throw Error('Ongeldige laag');
     });
-    return { preset: theme, layers: clean };
+    return { preset: 'blank', layers: clean };
   }
 
   function applyProject(project) {
@@ -413,7 +416,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     for (const button of sheetButtons) button.disabled = preset === 'legacy' && button.dataset.sheet !== 'frame';
     get('design-save-project').disabled = !supportedProject.includes(preset);
     get('design-save-help').textContent = preset === 'custom'
-      ? 'Van je eigen PNG kun je weer een PNG bewaren. Kies Blanco, Chris 50 of Greenberry voor een bewerkbaar bestand.'
+      ? 'Van je eigen PNG kun je weer een PNG bewaren. Maak een blanco ontwerp voor een bewerkbaar bestand.'
       : 'Geen foto nodig. Een bewerkbaar ontwerpbestand kun je later weer openen.';
     get('design-help').textContent = preset === 'legacy' ? 'Kies een kader om te beginnen.'
       : 'Sleep om te verplaatsen. Draai en zoom met twee vingers.';

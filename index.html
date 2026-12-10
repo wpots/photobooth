@@ -16,7 +16,7 @@
     p { margin: 6px 0 14px }
     .stage {
       position: relative; width: min(100%, 38.19vh); width: min(100%, 38.19dvh);
-      aspect-ratio: 638 / 969; margin: 0 auto 12px; background: #242424; border-radius: 12px; overflow: hidden;
+      aspect-ratio: 1040 / 1440; margin: 0 auto 12px; background: #242424; border-radius: 12px; overflow: hidden;
     }
     .stage :is(video, canvas, #overlay, #hint) { position: absolute; inset: 0; width: 100%; height: 100% }
     .stage video { object-fit: cover; object-position: center; display: block }
@@ -38,6 +38,8 @@
     .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
     .camera-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px }
     .camera-options button { margin: 0 }
+    .photo-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+    .photo-actions button { margin: 8px 0 }
     .file-input { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
     .file-input:focus-visible + label { outline: 2px solid #fff; outline-offset: 3px }
     details { margin-top: 16px }
@@ -66,8 +68,8 @@
   <div id="stage" class="stage" role="group" aria-label="Fotokader">
     <span id="hint">Maak je eerste feestfoto</span>
     <video id="live" autoplay muted playsinline aria-label="Live camerabeeld" hidden></video>
-    <div id="overlay" aria-hidden="true"><canvas id="frame-art" width="638" height="969"></canvas></div>
-    <canvas id="out" width="638" height="969" role="img" aria-label="Foto in het feestframe" hidden></canvas>
+    <div id="overlay" aria-hidden="true"><canvas id="frame-art" width="1040" height="1440"></canvas></div>
+    <canvas id="out" width="1040" height="1440" role="img" aria-label="Foto in het feestframe" hidden></canvas>
     <div id="design-selection" aria-hidden="true" hidden></div>
   </div>
   </div>
@@ -93,17 +95,11 @@
             <button type="button" data-preset="blank">
               <span class="preset-icon blank-icon" aria-hidden="true"></span><span>Blanco</span>
             </button>
-            <button type="button" data-preset="chris">
-              <span class="preset-icon chris-icon" aria-hidden="true"></span><span>Chris 50</span>
-            </button>
-            <button type="button" data-preset="greenberry">
-              <span class="preset-icon greenberry-icon" aria-hidden="true"></span><span>Greenberry</span>
-            </button>
             <button type="button" data-preset="custom" hidden disabled>
               <span class="preset-icon" aria-hidden="true"></span><span>Eigen PNG</span>
             </button>
           </div>
-          <p class="sheet-hint">Kies alleen het kader. Daarna maak je het zelf af.</p>
+          <p class="sheet-hint">Begin blanco of gebruik je eigen PNG. Voeg zelf stickers en tekst toe.</p>
           <details id="design-blank-history" hidden>
             <summary>Eerdere blanco ontwerpen</summary>
             <div id="design-drafts" role="group" aria-label="Eerdere blanco ontwerpen"></div>
@@ -114,6 +110,7 @@
           <div id="design-categories" class="category-scroll" role="group" aria-label="Stickercategorieën">
             <button type="button" data-category="chris">Chris 50</button>
             <button type="button" data-category="greenberry">Greenberry</button>
+            <button type="button" data-category="goedgebekt">Goed Gebekt</button>
             <button type="button" data-category="doodles">Doodles</button>
             <button type="button" data-category="silver">Zilver &amp; wit</button>
             <button type="button" data-category="gold">Goud &amp; zwart</button>
@@ -159,6 +156,7 @@
             <option value="disco">Monoton · Disco</option>
             <option value="bodoni">Bodoni Moda · Couture</option>
             <option value="cormorant">Cormorant Garamond · Klassiek chic</option>
+            <option value="satisfy">Satisfy · Goed Gebekt</option>
             <option value="calligraphy">Lavishly Yours · Fijne kalligrafie</option>
           </select>
               </div>
@@ -210,19 +208,23 @@
       <input id="camera" class="file-input" type="file" accept="image/*" capture="environment">
       <label class="btn secondary" for="camera">Camera-app zonder live kader</label>
     </div>
-    <button id="share" type="button" disabled>Deel / bewaar foto</button>
-    <button id="save" type="button" class="secondary" disabled>Download foto</button>
+    <div class="photo-actions">
+      <button id="print" type="button" aria-describedby="print-help" disabled>Print</button>
+      <button id="save" type="button" class="secondary" disabled>Bewaar</button>
+      <button id="share" type="button" class="secondary" disabled>Deel</button>
+    </div>
+    <p id="print-help" class="visually-hidden">Kies HeyPhoto in het deelmenu als die beschikbaar is. Anders bewaar je de foto en open je die in HeyPhoto.</p>
     <input id="gallery" class="file-input" type="file" accept="image/*">
     <label class="btn secondary" for="gallery">Kies bestaande foto</label>
     <div class="frame-actions">
       <button id="design-open" type="button" class="secondary">Maak eigen frame</button>
       <button id="design-new" type="button" class="secondary" hidden>Maak nieuw frame</button>
     </div>
-    <details>
-      <summary>Ander feestframe gebruiken</summary>
+    <button id="reset" type="button" class="secondary" hidden>Herstel Chris 50-frame</button>
+    <details id="import-frame">
+      <summary>Eigen PNG gebruiken</summary>
       <input id="custom" class="file-input" type="file" accept="image/png">
       <label class="btn secondary" for="custom">Kies transparante PNG</label>
-      <button id="reset" type="button" class="secondary">Herstel Chris 50-frame</button>
     </details>
   </div>
   <div id="camera-actions" hidden>
@@ -233,15 +235,15 @@
     </div>
   </div>
   <p id="status" role="status"></p>
-  <small>Foto’s blijven op je toestel. Open HeyPhoto om te printen.</small>
+  <small>Foto’s blijven op je toestel. Tik op Print en kies HeyPhoto als die beschikbaar is.</small>
 </main>
 <script src="text-editor.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
-const width = canvas.width, height = canvas.height;
+const width = canvas.width, height = canvas.height; // SilverGear 5242: 52 x 72 mm printable area
 const frameArt = $('frame-art'), frameContext = frameArt.getContext('2d');
-const frames = { legacy: null, blank: null, chris: null, greenberry: null, custom: null };
+const frames = { legacy: null, blank: null, custom: null };
 let photo, jpeg, stream, cameraTimer, crop, frameReady = false;
 let paintRequest = 0, exportTimer;
 let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
@@ -265,12 +267,38 @@ function loadImage(url) {
 }
 
 const apertures = {
-  blank: { x: 27, y: 192, width: 584, height: 584 },
-  chris: { x: 27, y: 190, width: 584, height: 584 },
-  greenberry: { x: 27, y: 150, width: 584, height: 584 },
+  blank: { x: 44, y: 285, width: 952, height: 868 },
 };
 const fullAperture = { x: 0, y: 0, width, height };
 const aperture = () => apertures[editor.preset] ?? fullAperture;
+
+// Measure the actual transparent opening instead of assuming the old full-frame crop.
+function photoOpening(image) {
+  const sample = document.createElement('canvas');
+  sample.width = width; sample.height = height;
+  const context = sample.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const first = Math.floor(height / 2) * width + Math.floor(width / 2);
+  if (pixels[first * 4 + 3] >= 128) return fullAperture;
+  const seen = new Uint8Array(width * height), queue = new Int32Array(width * height);
+  let head = 0, tail = 0, minX = width, minY = height, maxX = 0, maxY = 0;
+  function visit(i) {
+    if (seen[i] || pixels[i * 4 + 3] >= 128) return;
+    seen[i] = 1; queue[tail++] = i;
+  }
+  visit(first);
+  while (head < tail) {
+    const i = queue[head++], x = i % width, y = Math.floor(i / width);
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    if (x > 0) visit(i - 1); if (x + 1 < width) visit(i + 1);
+    if (y > 0) visit(i - width); if (y + 1 < height) visit(i + width);
+  }
+  // Expand slightly to cover anti-aliased edges without leaving black slivers.
+  const x = Math.max(0, minX - 2), y = Math.max(0, minY - 2);
+  return { x, y, width: Math.min(width, maxX + 3) - x, height: Math.min(height, maxY + 3) - y };
+}
 
 function coverGeometry(sourceWidth, sourceHeight, zoom, area) {
   const scale = Math.max(area.width / sourceWidth, area.height / sourceHeight) * zoom;
@@ -303,7 +331,8 @@ function show() {
   $('take').disabled = !ready || !frameReady || !editor.ready;
   $('design-save-png').disabled = !frameReady || !editor.ready;
   $('flip').disabled = !ready;
-  $('share').disabled = $('save').disabled = !composed || !jpeg;
+  $('print').disabled = $('share').disabled = $('save').disabled = !composed || !jpeg;
+  $('reset').hidden = editor.preset === 'legacy';
 }
 
 function compose(deferExport = false) {
@@ -443,17 +472,15 @@ async function loadFrames() {
   const open = apertures.blank;
   blankContext.clearRect(open.x, open.y, open.width, open.height);
   frames.blank = blank;
-  const loadBase = (key, promise) => promise.then(frame => {
-    frames[key] = frame;
-    if (editor.preset === key) renderFrame();
-  }).catch(() => { if (editor.preset === key) status('Dit kader kon niet worden geladen.'); });
-  const tasks = [
-    loadBase('legacy', loadImage('frame.png').catch(() => loadImage('frame.svg'))),
-    loadBase('chris', loadImage('assets/chris50/frame.png')),
-    loadBase('greenberry', loadImage('assets/greenberry/frame.png')),
-  ];
   renderFrame();
-  await Promise.all(tasks);
+  try {
+    const frame = await loadImage('frame.png?v=9d9a376e303fc2e960ef2f9c9641c014010938cc').catch(() => loadImage('frame.svg'));
+    frames.legacy = frame;
+    apertures.legacy = photoOpening(frame);
+    if (editor.preset === 'legacy') renderFrame();
+  } catch {
+    if (editor.preset === 'legacy') status('Het standaardkader kon niet worden geladen.');
+  }
 }
 
 async function setCustomFrame(file) {
@@ -463,6 +490,7 @@ async function setCustomFrame(file) {
     const candidate = await loadImage(url);
     if (stamp !== frameVersion) return;
     frames.custom = candidate;
+    apertures.custom = photoOpening(candidate);
     editor.setCustom();
     renderFrame();
   } catch {
@@ -569,7 +597,7 @@ $('reset').onclick = () => { frameVersion++; editor.setPreset('legacy'); renderF
 void loadFrames();
 
 const designStatus = message => { $('design-file-status').textContent = message; };
-const frameStem = () => ({ legacy: 'chris50', blank: 'blanco', chris: 'chris50', greenberry: 'greenberry', custom: 'eigen' })[editor.preset];
+const frameStem = () => ({ legacy: 'chris50', blank: 'blanco', custom: 'eigen' })[editor.preset];
 
 async function offerDesignFile(file, message) {
   // Mobile Safari can offer a Files destination in its native share sheet.
@@ -614,7 +642,7 @@ $('design-project-file').onchange = async event => {
   try {
     if (file.size > 64 * 1024) throw Error('Bestand te groot');
     const project = editor.validateProject(JSON.parse(await file.text()));
-    const theme = { blank: 'Blanco', chris: 'Chris 50', greenberry: 'Greenberry' }[project.preset];
+    const theme = 'eigen blanco';
     if (editor.hasDesign(project.preset) && !window.confirm(`Dit vervangt alleen je ${theme}-ontwerp. Je andere ontwerpen blijven staan. Doorgaan?`)) {
       designStatus('Je ontwerp is niet gewijzigd.');
       return;
@@ -626,7 +654,7 @@ $('design-project-file').onchange = async event => {
   }
 };
 
-const name = () => ({ legacy: 'Chris50', blank: 'Photobooth', chris: 'Chris50', greenberry: 'Greenberry', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
+const name = () => ({ legacy: 'Chris50', blank: 'Photobooth', custom: 'Photobooth' })[editor.preset] + '-' + Date.now() + '.jpg';
 function download() {
   if (!jpeg) return;
   const url = URL.createObjectURL(jpeg), link = document.createElement('a');
@@ -636,6 +664,21 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 $('save').onclick = download;
+$('print').onclick = async () => {
+  if (!jpeg) return;
+  const file = new File([jpeg], name(), { type: 'image/jpeg' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      status('Kies HeyPhoto in het deelmenu, of bewaar de foto en open hem in HeyPhoto.');
+      await navigator.share({ files: [file] });
+      return;
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+  }
+  download();
+  status('Open de bewaarde foto in HeyPhoto om te printen.');
+};
 $('share').onclick = async () => {
   if (!jpeg) return;
   const file = new File([jpeg], name(), { type: 'image/jpeg' });

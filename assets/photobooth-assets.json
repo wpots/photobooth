@@ -1,20 +1,13 @@
 {
   "version": 1,
   "canvas": {
-    "width": 638,
-    "height": 969
+    "width": 1040,
+    "height": 1440
   },
   "themes": [
     {
       "id": "chris50",
       "label": "Chris 50",
-      "frame": "chris50/frame.png",
-      "photoWindow": {
-        "x": 27,
-        "y": 190,
-        "width": 584,
-        "height": 584
-      },
       "stickers": [
         {
           "id": "vlaggetjes",
@@ -51,13 +44,6 @@
     {
       "id": "greenberry",
       "label": "Greenberry",
-      "frame": "greenberry/frame.png",
-      "photoWindow": {
-        "x": 27,
-        "y": 150,
-        "width": 584,
-        "height": 584
-      },
       "stickers": [
         {
           "id": "greenberry-beeldmerk",
@@ -108,6 +94,102 @@
           "id": "disco-glinsters",
           "label": "Disco-glinsters",
           "src": "greenberry/stickers/disco-glinsters.png"
+        }
+      ]
+    },
+    {
+      "id": "goedgebekt",
+      "label": "Goed Gebekt · Lustrum",
+      "stickers": [
+        {
+          "id": "gg-boeket-kleur",
+          "label": "Bollenboeket full colour",
+          "src": "goedgebekt/stickers/gg-boeket-kleur.svg"
+        },
+        {
+          "id": "gg-boeket-roze",
+          "label": "Bollenboeket roze",
+          "src": "goedgebekt/stickers/gg-boeket-roze.svg"
+        },
+        {
+          "id": "gg-boeket-groen",
+          "label": "Bollenboeket groen",
+          "src": "goedgebekt/stickers/gg-boeket-groen.svg"
+        },
+        {
+          "id": "gg-equalizer-kleur",
+          "label": "Equalizer full colour",
+          "src": "goedgebekt/stickers/gg-equalizer-kleur.svg"
+        },
+        {
+          "id": "gg-equalizer-fuchsia",
+          "label": "Equalizer fuchsia",
+          "src": "goedgebekt/stickers/gg-equalizer-fuchsia.svg"
+        },
+        {
+          "id": "gg-equalizer-mint",
+          "label": "Equalizer mint & limoen",
+          "src": "goedgebekt/stickers/gg-equalizer-mint.svg"
+        },
+        {
+          "id": "gg-spreekballon-fuchsia",
+          "label": "Spreekballon fuchsia",
+          "src": "goedgebekt/stickers/gg-spreekballon-fuchsia.svg"
+        },
+        {
+          "id": "gg-spreekballon-paars",
+          "label": "Spreekballon donkerpaars",
+          "src": "goedgebekt/stickers/gg-spreekballon-paars.svg"
+        },
+        {
+          "id": "gg-spreekballon-goud",
+          "label": "Spreekballon champagnegoud",
+          "src": "goedgebekt/stickers/gg-spreekballon-goud.svg"
+        },
+        {
+          "id": "gg-spreekballon-parel",
+          "label": "Spreekballon parelmoer",
+          "src": "goedgebekt/stickers/gg-spreekballon-parel.svg"
+        },
+        {
+          "id": "gg-gouden-plaat",
+          "label": "Gouden vinylplaat",
+          "src": "goedgebekt/stickers/gg-gouden-plaat.svg"
+        },
+        {
+          "id": "gg-gordijn-schets",
+          "label": "Bollengordijn (originele schets)",
+          "src": "goedgebekt/stickers/gg-gordijn-schets.svg"
+        },
+        {
+          "id": "gg-bollenslinger-schets",
+          "label": "Bollenslinger",
+          "src": "goedgebekt/stickers/gg-bollenslinger-schets.svg"
+        },
+        {
+          "id": "gg-bollenparty-slinger",
+          "label": "Bollenparty dubbele slinger",
+          "src": "goedgebekt/stickers/gg-bollenparty-slinger.svg"
+        },
+        {
+          "id": "gg-noot-roze",
+          "label": "Muzieknoot doodle roze",
+          "src": "goedgebekt/stickers/gg-noot-roze.svg"
+        },
+        {
+          "id": "gg-noot-paars",
+          "label": "Muzieknoot doodle paars",
+          "src": "goedgebekt/stickers/gg-noot-paars.svg"
+        },
+        {
+          "id": "gg-noot-wit",
+          "label": "Muzieknoot doodle wit",
+          "src": "goedgebekt/stickers/gg-noot-wit.svg"
+        },
+        {
+          "id": "gg-noten-duo",
+          "label": "Twee muzieknootjes doodle",
+          "src": "goedgebekt/stickers/gg-noten-duo.svg"
         }
       ]
     }
@@ -359,10 +441,32 @@
     "label": "Blanco",
     "color": "#ffffff",
     "photoWindow": {
-      "x": 27,
-      "y": 192,
-      "width": 584,
-      "height": 584
+      "x": 44,
+      "y": 285,
+      "width": 952,
+      "height": 868
     }
-  }
+  },
+  "defaultFrame": {
+    "id": "legacy",
+    "label": "Chris 50",
+    "src": "../frame.png",
+    "photoWindow": {
+      "x": 40,
+      "y": 223,
+      "width": 955,
+      "height": 992
+    }
+  },
+  "reviewExcludedStickers": [
+    "gg-bollengordijn",
+    "gg-gordijn-links",
+    "gg-gordijn-rechts",
+    "gg-confetti-regen",
+    "gg-confetti-explosie",
+    "gg-confetti-links",
+    "gg-confetti-rechts",
+    "gg-confetti-rand"
+  ],
+  "frameMode": "default-or-own"
 }
