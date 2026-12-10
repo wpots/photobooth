@@ -111,7 +111,6 @@
             <button type="button" data-category="chris">Chris 50</button>
             <button type="button" data-category="greenberry">Greenberry</button>
             <button type="button" data-category="goedgebekt">Goed Gebekt</button>
-            <button type="button" data-category="gg-glam">GG Party Glam</button>
             <button type="button" data-category="doodles">Doodles</button>
             <button type="button" data-category="silver">Zilver &amp; wit</button>
             <button type="button" data-category="gold">Goud &amp; zwart</button>
@@ -475,7 +474,7 @@ async function loadFrames() {
   frames.blank = blank;
   renderFrame();
   try {
-    const frame = await loadImage('frame.png?v=1040x1440').catch(() => loadImage('frame.svg'));
+    const frame = await loadImage('frame.png?v=9d9a376e303fc2e960ef2f9c9641c014010938cc').catch(() => loadImage('frame.svg'));
     frames.legacy = frame;
     apertures.legacy = photoOpening(frame);
     if (editor.preset === 'legacy') renderFrame();

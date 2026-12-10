@@ -25,7 +25,9 @@ Als live cameratoegang niet lukt, blijft de camera-app beschikbaar. Daarin zie j
 
 ## Assets en uitrol
 
-- De standaard Chris 50-overlay staat in `frame.png` met `frame.svg` als terugval. De aangeleverde nieuwe PNG moet nog in de repository worden gezet; de bestaande afbeelding is niet vervangen. De camera meet de werkelijke transparante opening van het standaardkader en eigen PNG's. De losse stickers staan onder `assets/`. Goed Gebekt- en Greenberry-stickers blijven afzonderlijk beschikbaar. Er zijn geen selecteerbare complete themaframes. Satisfy is lokaal beschikbaar.
+- De standaard Chris 50-overlay staat in `frame.png` met `frame.svg` als terugval. Het nieuwe standaardframe is exact het PNG-bestand dat de eigenaar op main heeft geüpload (1040 × 1440). De camera meet de werkelijke transparante opening van het standaardkader en eigen PNG's. De losse stickers staan onder `assets/`. Goed Gebekt- en Greenberry-stickers blijven afzonderlijk beschikbaar. Er zijn geen selecteerbare complete themaframes. Satisfy is lokaal beschikbaar.
 - Bungee Shade, Shrikhand, Limelight, Playball, Source Serif 4, Inter, Ultra, Kaushan Script, Monoton, Bodoni Moda, Cormorant Garamond en Lavishly Yours zijn lokale WOFF2-lettertypen van Google Fonts. Hun oorspronkelijke licenties staan in `assets/fonts/`: Apache 2.0 voor Ultra, SIL Open Font License 1.1 voor de overige lettertypen. Bij het openen van de app zijn geen externe lettertypeverzoeken nodig.
 - Een statische website zonder buildstap. Importeer de repository in Vercel als **Other** (output directory `.`). HTTPS is nodig voor live cameratoegang.
 - Cameragedrag en de fysieke uitsnede van HeyPhoto moeten nog op een echte iPhone en printer worden gecontroleerd.
+
+De categorie Goed Gebekt bevat ook de gouden plaat en lege metallic spreekballonnen (geen aparte Party Glam-tab), de oorspronkelijke geometrie van de bollengordijn- en slingerschetsen als losse SVG's, en nieuwe muzieknootdoodles. Het originele losse logo en concertbloemen zijn nog niet beschikbaar; er wordt geen vervangend logo getekend.
