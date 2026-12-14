@@ -441,11 +441,18 @@
     "label": "Blanco",
     "color": "#ffffff",
     "photoWindow": {
-      "x": 64,
-      "y": 285,
-      "width": 952,
-      "height": 868
-    }
+      "x": 100,
+      "y": 250,
+      "width": 880,
+      "height": 880
+    },
+    "safeArea": {
+      "x": 60,
+      "y": 60,
+      "width": 960,
+      "height": 1320
+    },
+    "safeMarginMm": 3
   },
   "defaultFrame": {
     "id": "legacy",

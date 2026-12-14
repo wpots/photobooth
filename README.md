@@ -33,3 +33,5 @@ Als live cameratoegang niet lukt, blijft de camera-app beschikbaar. Daarin zie j
 De categorie Goed Gebekt bevat ook de gouden plaat en lege metallic spreekballonnen (geen aparte Party Glam-tab), de oorspronkelijke geometrie van de bollengordijn- en slingerschetsen als losse SVG's, en nieuwe muzieknootdoodles. Het originele losse logo en concertbloemen zijn nog niet beschikbaar; er wordt geen vervangend logo getekend.
 
 De bestaande opslagcode voor eigen ontwerpen blijft behouden; bestaande laagcoördinaten worden niet gewist of automatisch herschaald.
+
+Blanco ontwerpen gebruiken een voorlopige veilige marge van 3 mm rondom (60 px bij 20 px/mm), gebaseerd op de kalibratie en crop-preview. De editor toont een niet-afdrukbare stippellijn; lagen buiten het veilige gebied worden afgesneden, niet automatisch geschaald. Het originele Chris-frame blijft onaangetast. De nieuwe 1080 × 1440 upload was bij deze commit nog niet zichtbaar op main of de PR-branch.

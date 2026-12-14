@@ -1,6 +1,6 @@
 'use strict';
 
-const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode }) => {
+const createTextEditor = ({ stage, width, height, safeArea, onChange, onWarning, onMode }) => {
   const fonts = {
     marquee: { name: 'Bungee Shade', weight: 400, fallback: 'sans-serif' },
     retro: { name: 'Shrikhand', weight: 400, fallback: 'serif' },
@@ -184,6 +184,11 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
   function paint(ctx) {
     metrics = new Map();
     ctx.save();
+    if (preset === 'blank') {
+      ctx.beginPath();
+      ctx.rect(safeArea.x, safeArea.y, safeArea.width, safeArea.height);
+      ctx.clip();
+    }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     for (const row of layers[preset]) {
@@ -419,7 +424,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
       ? 'Van je eigen PNG kun je weer een PNG bewaren. Maak een blanco ontwerp voor een bewerkbaar bestand.'
       : 'Geen foto nodig. Een bewerkbaar ontwerpbestand kun je later weer openen.';
     get('design-help').textContent = preset === 'legacy' ? 'Kies een kader om te beginnen.'
-      : 'Sleep om te verplaatsen. Draai en zoom met twee vingers.';
+      : 'Houd tekst en stickers binnen de stippellijn. Sleep, draai en zoom met twee vingers.';
   }
   function drawBlankHistory() {
     const list = get('design-drafts');
@@ -492,6 +497,10 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
     const row = layer();
     if (!row || Object.entries(values).every(([key, value]) => row[key] === value)) return false;
     if (track) rememberChange(group);
+    if (preset === 'blank') {
+      if (Number.isFinite(values.x)) values.x = constrained(values.x, safeArea.x, safeArea.x + safeArea.width);
+      if (Number.isFinite(values.y)) values.y = constrained(values.y, safeArea.y, safeArea.y + safeArea.height);
+    }
     Object.assign(row, values);
     syncValues();
     change();
@@ -639,7 +648,7 @@ const createTextEditor = ({ stage, width, height, onChange, onWarning, onMode })
   get('design-add').onclick = () => {
     if (preset === 'legacy' || layers[preset].length >= limit) return;
     const count = layers[preset].filter(item => item.type !== 'sticker').length;
-    const anchors = [[55, 825], [115, 880], [55, 112], [130, 165], [80, 928], [150, 770]];
+    const anchors = [[100, 1190], [115, 1260], [100, 145], [130, 205], [100, 1310], [150, 1180]];
     const [x, y] = anchors[count % anchors.length];
     const row = { id: 'text-' + freshId(),
       text: 'Jouw tekst', font: 'sans', size: 40, color: preset === 'greenberry' ? '#50366f' : '#2b2140',

@@ -30,6 +30,7 @@
     .secondary { background: #292929; color: #f8e6ba }
     button:disabled { opacity: .48; cursor: default }
     :focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+    .stage.editing::after { content: ''; position: absolute; inset: 4.1667% 5.5556%; border: 1px dashed #888; pointer-events: none; z-index: 4; }
     .stage.editable { touch-action: none; cursor: grab; user-select: none }
     .stage.editable:active { cursor: grabbing }
     .crop-controls { margin: 0 0 12px }
@@ -199,7 +200,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 10-5-5m0 0v7m0-7h7a7 7 0 1 1 0 14H8"/></svg><span>Ongedaan</span>
       </button>
     </nav>
-    <p id="design-help" class="design-help">Sleep om te verplaatsen. Draai en zoom met twee vingers.</p>
+    <p id="design-help" class="design-help">Houd stickers en tekst binnen de stippellijn. Sleep, draai en zoom met twee vingers.</p>
     <span id="design-keys" class="visually-hidden">Gebruik de pijltjestoetsen om een laag te verplaatsen, plus en min voor de grootte, en Q en E om te draaien.</span>
   </section>
   <div id="start-actions">
@@ -263,7 +264,8 @@ let photo, jpeg, stream, cameraTimer, crop, frameReady = false;
 let paintRequest = 0, exportTimer;
 let mode = 'idle', facing = 'environment', cameraVersion = 0, frameVersion = 0, exportVersion = 0;
 const status = message => { $('status').textContent = message; };
-const editor = createTextEditor({ stage, width, height, onChange: renderFrame, onWarning: status, onMode: editing => {
+const safeArea = { x: 60, y: 60, width: 960, height: 1320 }; // 3 mm inset on all edges
+const editor = createTextEditor({ stage, width, height, safeArea, onChange: renderFrame, onWarning: status, onMode: editing => {
   document.body.classList.toggle('design-mode', editing);
   $('design-topbar').hidden = !editing;
   $('hint').textContent = editing ? 'Hier komt je foto' : 'Maak je eerste feestfoto';
@@ -282,7 +284,7 @@ function loadImage(url) {
 }
 
 const apertures = {
-  blank: { x: 64, y: 285, width: 952, height: 868 },
+  blank: { x: 100, y: 250, width: 880, height: 880 },
 };
 const fullAperture = { x: 0, y: 0, width, height };
 const aperture = () => apertures[editor.preset] ?? fullAperture;
@@ -489,7 +491,7 @@ async function loadFrames() {
   frames.blank = blank;
   renderFrame();
   try {
-    const frame = await loadImage('frame.png?v=fc3a78c37488ac12deac939103b665251daf0d9c-54x72').catch(() => loadImage('frame.svg'));
+    const frame = await loadImage('frame.png?v=safe-print-54x72-v3').catch(() => loadImage('frame.svg'));
     frames.legacy = printableFrame(frame);
     apertures.legacy = photoOpening(frames.legacy);
     if (editor.preset === 'legacy') renderFrame();
