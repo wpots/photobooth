@@ -491,8 +491,9 @@ async function loadFrames() {
   frames.blank = blank;
   renderFrame();
   try {
-    const frame = await loadImage('frame.png?v=safe-print-54x72-v3').catch(() => loadImage('frame.svg'));
-    frames.legacy = printableFrame(frame);
+    const frame = await loadImage('frame.png?v=42ebe507654d6482b48dfd9e2a87cf54562905ad').catch(() => loadImage('frame.svg'));
+    // The supplied default PNG already includes the calibrated printer margins.
+    frames.legacy = frame;
     apertures.legacy = photoOpening(frames.legacy);
     if (editor.preset === 'legacy') renderFrame();
   } catch {

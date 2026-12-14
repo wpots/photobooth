@@ -458,10 +458,10 @@
     "id": "legacy",
     "label": "Chris 50",
     "src": "../frame.png",
-    "fit": "contain",
+    "fit": "exact",
     "sourceDimensions": {
-      "width": 638,
-      "height": 969
+      "width": 1080,
+      "height": 1440
     }
   },
   "reviewExcludedStickers": [
