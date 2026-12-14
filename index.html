@@ -242,6 +242,26 @@
 const $ = id => document.getElementById(id);
 const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
 const width = canvas.width, height = canvas.height; // SilverGear 5242: 52 x 72 mm printable area
+// Preserve the original 638:969 print ratio, with no top padding.
+const printWidth = 1080, printHeight = Math.round(printWidth * 969 / 638);
+const printX = (printWidth - width) / 2;
+function printCanvas(source) {
+  const output = document.createElement('canvas');
+  output.width = printWidth; output.height = printHeight;
+  const context = output.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, printWidth, printHeight);
+  context.clearRect(printX, 0, width, height);
+  context.drawImage(source, printX, 0);
+  return output;
+}
+function printableFrame(image) {
+  const output = document.createElement('canvas');
+  output.width = width; output.height = height;
+  const scale = printWidth / image.naturalWidth;
+  output.getContext('2d').drawImage(image, -printX, 0, printWidth, image.naturalHeight * scale);
+  return output;
+}
 const frameArt = $('frame-art'), frameContext = frameArt.getContext('2d');
 const frames = { legacy: null, blank: null, custom: null };
 let photo, jpeg, stream, cameraTimer, crop, frameReady = false;
@@ -348,7 +368,7 @@ function compose(deferExport = false) {
   drawCover(ctx, photo, photo.naturalWidth || photo.width, photo.naturalHeight || photo.height, crop);
   ctx.drawImage(frameArt, 0, 0);
   if (editor.editing || !editor.ready) return;
-  const encode = () => canvas.toBlob(blob => {
+  const encode = () => printCanvas(canvas).toBlob(blob => {
     if (stamp !== exportVersion) return;
     jpeg = blob;
     show();
@@ -474,9 +494,9 @@ async function loadFrames() {
   frames.blank = blank;
   renderFrame();
   try {
-    const frame = await loadImage('frame.png?v=9d9a376e303fc2e960ef2f9c9641c014010938cc').catch(() => loadImage('frame.svg'));
-    frames.legacy = frame;
-    apertures.legacy = photoOpening(frame);
+    const frame = await loadImage('frame.png?v=print-padding-2').catch(() => loadImage('frame.svg'));
+    frames.legacy = printableFrame(frame);
+    apertures.legacy = photoOpening(frames.legacy);
     if (editor.preset === 'legacy') renderFrame();
   } catch {
     if (editor.preset === 'legacy') status('Het standaardkader kon niet worden geladen.');
@@ -622,7 +642,7 @@ $('design-save-png').onclick = () => {
   renderFrame();
   if (!frameReady || !editor.ready) return;
   // Synchronous encoding retains the tap's activation for sharing on iOS.
-  const data = atob(frameArt.toDataURL('image/png').split(',')[1]);
+  const data = atob(printCanvas(frameArt).toDataURL('image/png').split(',')[1]);
   const bytes = Uint8Array.from(data, char => char.charCodeAt(0));
   const filename = `photobooth-${frameStem()}-frame.png`;
   void offerDesignFile(new File([bytes], filename, { type: 'image/png' }), 'Transparante PNG aangeboden, zonder foto.');
