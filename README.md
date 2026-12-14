@@ -5,7 +5,7 @@ Een mobiele photobooth voor de camera, opgeslagen foto's en zelfgemaakte feestfr
 ## Foto maken
 
 1. Open de app via HTTPS en tik op **Camera openen**. Sta cameratoegang toe.
-2. Je ziet het actieve frame over het livebeeld. Zet iedereen binnen het fotovlak en tik op **Maak foto**. De JPG gebruikt dezelfde gecentreerde uitsnede (1040 × 1440 pixels; 52 × 72 mm afdrukgebied (SilverGear 5242)).
+2. Je ziet het actieve frame over het livebeeld. Zet iedereen binnen het fotovlak en tik op **Maak foto**. De JPG gebruikt dezelfde gecentreerde uitsnede (1080 × 1440 pixels; 54 × 72 mm afdrukgebied (SilverGear 5242)).
 3. Tik op **Print**. Kies HeyPhoto in het systeemdeelmenu als de app daar beschikbaar is. Anders bewaar je de JPG en open je hem in HeyPhoto. Er is geen bevestigde directe HeyPhoto-deeplink. **Bewaar** en **Deel** zijn aparte acties.
 
 Kies je een bestaande foto, dan kun je die slepen of met twee vingers inzoomen (100–300%). Dubbelklikken werkt ook op de computer. Met het fotokader in focus verplaats je de foto met pijltjestoetsen en zoom je met **+** en **−**. **Terug naar midden** of **Home** herstelt de oorspronkelijke uitsnede. De JPG gebruikt de gekozen plaatsing.
@@ -25,9 +25,11 @@ Als live cameratoegang niet lukt, blijft de camera-app beschikbaar. Daarin zie j
 
 ## Assets en uitrol
 
-- De standaard Chris 50-overlay staat in `frame.png` met `frame.svg` als terugval. Het nieuwe standaardframe is exact het PNG-bestand dat de eigenaar op main heeft geüpload (1040 × 1440). De camera meet de werkelijke transparante opening van het standaardkader en eigen PNG's. De losse stickers staan onder `assets/`. Goed Gebekt- en Greenberry-stickers blijven afzonderlijk beschikbaar. Er zijn geen selecteerbare complete themaframes. Satisfy is lokaal beschikbaar.
+- De standaard Chris 50-overlay staat in `frame.png` met `frame.svg` als terugval. Het standaardframe is het PNG-bestand dat de eigenaar op main heeft geüpload (638 × 969). Het wordt proportioneel gecentreerd op het 1080 × 1440 canvas met witte zijmarges; bij een 3:4 bronbestand zijn geen marges nodig. Preview en PNG/JPG-export gebruiken dezelfde afmetingen, zonder extra printpadding. De camera meet de werkelijke transparante opening van het standaardkader en eigen PNG's. De losse stickers staan onder `assets/`. Goed Gebekt- en Greenberry-stickers blijven afzonderlijk beschikbaar. Er zijn geen selecteerbare complete themaframes. Satisfy is lokaal beschikbaar.
 - Bungee Shade, Shrikhand, Limelight, Playball, Source Serif 4, Inter, Ultra, Kaushan Script, Monoton, Bodoni Moda, Cormorant Garamond en Lavishly Yours zijn lokale WOFF2-lettertypen van Google Fonts. Hun oorspronkelijke licenties staan in `assets/fonts/`: Apache 2.0 voor Ultra, SIL Open Font License 1.1 voor de overige lettertypen. Bij het openen van de app zijn geen externe lettertypeverzoeken nodig.
 - Een statische website zonder buildstap. Importeer de repository in Vercel als **Other** (output directory `.`). HTTPS is nodig voor live cameratoegang.
 - Cameragedrag en de fysieke uitsnede van HeyPhoto moeten nog op een echte iPhone en printer worden gecontroleerd.
 
 De categorie Goed Gebekt bevat ook de gouden plaat en lege metallic spreekballonnen (geen aparte Party Glam-tab), de oorspronkelijke geometrie van de bollengordijn- en slingerschetsen als losse SVG's, en nieuwe muzieknootdoodles. Het originele losse logo en concertbloemen zijn nog niet beschikbaar; er wordt geen vervangend logo getekend.
+
+De bestaande opslagcode voor eigen ontwerpen blijft behouden; bestaande laagcoördinaten worden niet gewist of automatisch herschaald.

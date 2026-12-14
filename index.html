@@ -15,8 +15,8 @@
     .masthead-mark { flex: 0 0 20px; width: 20px; height: 20px; color: #edcc7f }
     p { margin: 6px 0 14px }
     .stage {
-      position: relative; width: min(100%, 38.19vh); width: min(100%, 38.19dvh);
-      aspect-ratio: 1040 / 1440; margin: 0 auto 12px; background: #242424; border-radius: 12px; overflow: hidden;
+      position: relative; width: min(100%, 39.58vh); width: min(100%, 39.58dvh);
+      aspect-ratio: 1080 / 1440; margin: 0 auto 12px; background: #242424; border-radius: 12px; overflow: hidden;
     }
     .stage :is(video, canvas, #overlay, #hint) { position: absolute; inset: 0; width: 100%; height: 100% }
     .stage video { object-fit: cover; object-position: center; display: block }
@@ -68,8 +68,8 @@
   <div id="stage" class="stage" role="group" aria-label="Fotokader">
     <span id="hint">Maak je eerste feestfoto</span>
     <video id="live" autoplay muted playsinline aria-label="Live camerabeeld" hidden></video>
-    <div id="overlay" aria-hidden="true"><canvas id="frame-art" width="1040" height="1440"></canvas></div>
-    <canvas id="out" width="1040" height="1440" role="img" aria-label="Foto in het feestframe" hidden></canvas>
+    <div id="overlay" aria-hidden="true"><canvas id="frame-art" width="1080" height="1440"></canvas></div>
+    <canvas id="out" width="1080" height="1440" role="img" aria-label="Foto in het feestframe" hidden></canvas>
     <div id="design-selection" aria-hidden="true" hidden></div>
   </div>
   </div>
@@ -241,25 +241,20 @@
 <script>
 const $ = id => document.getElementById(id);
 const video = $('live'), canvas = $('out'), ctx = canvas.getContext('2d'), stage = $('stage');
-const width = canvas.width, height = canvas.height; // SilverGear 5242: 52 x 72 mm printable area
-// Preserve the original 638:969 print ratio, with no top padding.
-const printWidth = 1080, printHeight = Math.round(printWidth * 969 / 638);
-const printX = (printWidth - width) / 2;
-function printCanvas(source) {
-  const output = document.createElement('canvas');
-  output.width = printWidth; output.height = printHeight;
-  const context = output.getContext('2d');
-  context.fillStyle = '#fff';
-  context.fillRect(0, 0, printWidth, printHeight);
-  context.clearRect(printX, 0, width, height);
-  context.drawImage(source, printX, 0);
-  return output;
-}
+const width = canvas.width, height = canvas.height; // SilverGear 5242: 54 x 72 mm printable area
+// Preview and exported image have the same 3:4 dimensions (54 x 72 mm).
 function printableFrame(image) {
   const output = document.createElement('canvas');
   output.width = width; output.height = height;
-  const scale = printWidth / image.naturalWidth;
-  output.getContext('2d').drawImage(image, -printX, 0, printWidth, image.naturalHeight * scale);
+  const context = output.getContext('2d');
+  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+  const x = (width - w) / 2, y = (height - h) / 2;
+  // Only fill outside the artwork; preserve its transparent photo opening.
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, width, height);
+  context.clearRect(x, y, w, h);
+  context.drawImage(image, x, y, w, h);
   return output;
 }
 const frameArt = $('frame-art'), frameContext = frameArt.getContext('2d');
@@ -287,7 +282,7 @@ function loadImage(url) {
 }
 
 const apertures = {
-  blank: { x: 44, y: 285, width: 952, height: 868 },
+  blank: { x: 64, y: 285, width: 952, height: 868 },
 };
 const fullAperture = { x: 0, y: 0, width, height };
 const aperture = () => apertures[editor.preset] ?? fullAperture;
@@ -368,7 +363,7 @@ function compose(deferExport = false) {
   drawCover(ctx, photo, photo.naturalWidth || photo.width, photo.naturalHeight || photo.height, crop);
   ctx.drawImage(frameArt, 0, 0);
   if (editor.editing || !editor.ready) return;
-  const encode = () => printCanvas(canvas).toBlob(blob => {
+  const encode = () => canvas.toBlob(blob => {
     if (stamp !== exportVersion) return;
     jpeg = blob;
     show();
@@ -494,7 +489,7 @@ async function loadFrames() {
   frames.blank = blank;
   renderFrame();
   try {
-    const frame = await loadImage('frame.png?v=print-padding-2').catch(() => loadImage('frame.svg'));
+    const frame = await loadImage('frame.png?v=fc3a78c37488ac12deac939103b665251daf0d9c-54x72').catch(() => loadImage('frame.svg'));
     frames.legacy = printableFrame(frame);
     apertures.legacy = photoOpening(frames.legacy);
     if (editor.preset === 'legacy') renderFrame();
@@ -509,8 +504,8 @@ async function setCustomFrame(file) {
   try {
     const candidate = await loadImage(url);
     if (stamp !== frameVersion) return;
-    frames.custom = candidate;
-    apertures.custom = photoOpening(candidate);
+    frames.custom = printableFrame(candidate);
+    apertures.custom = photoOpening(frames.custom);
     editor.setCustom();
     renderFrame();
   } catch {
@@ -642,7 +637,7 @@ $('design-save-png').onclick = () => {
   renderFrame();
   if (!frameReady || !editor.ready) return;
   // Synchronous encoding retains the tap's activation for sharing on iOS.
-  const data = atob(printCanvas(frameArt).toDataURL('image/png').split(',')[1]);
+  const data = atob(frameArt.toDataURL('image/png').split(',')[1]);
   const bytes = Uint8Array.from(data, char => char.charCodeAt(0));
   const filename = `photobooth-${frameStem()}-frame.png`;
   void offerDesignFile(new File([bytes], filename, { type: 'image/png' }), 'Transparante PNG aangeboden, zonder foto.');
