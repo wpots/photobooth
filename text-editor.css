@@ -1,3 +1,4 @@
+@font-face { font-family: 'Satisfy'; src: url('assets/fonts/satisfy.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bungee Shade"; src: url("assets/fonts/bungeeshade.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: Shrikhand; src: url("assets/fonts/shrikhand.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: Limelight; src: url("assets/fonts/limelight.woff2") format("woff2"); font-weight: 400; font-display: swap }
@@ -27,7 +28,7 @@
 }
 .design-mode #stage-wrap { display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size }
 .design-mode .stage {
-  width: min(100%, 50vh); width: min(100%, calc(100cqh * .6584));
+  width: min(100%, 50vh); width: min(100%, calc(100cqh * (13 / 18)));
   max-width: 100%; max-height: 100%; margin: 0; border-radius: 8px;
 }
 .stage.editing { touch-action: none; user-select: none; cursor: grab }
@@ -55,6 +56,7 @@
 #design-panel .preset-grid button { display: grid; place-items: center; gap: 7px; padding-block: 9px }
 .preset-icon { display: block; width: 29px; height: 29px; border: 3px solid #bca47a; border-radius: 3px; background: #121212 }
 .preset-icon.greenberry-icon { border-color: #bfb9c9 }
+.preset-icon.goedgebekt-icon { border-color: #e72a79; background: #fff }
 .preset-icon.blank-icon { border-color: #fff }
 .category-scroll, .design-layers {
   display: flex; flex-wrap: nowrap; gap: 5px; overflow-x: auto; overscroll-behavior-x: contain;
